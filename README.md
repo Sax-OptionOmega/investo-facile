@@ -1,8 +1,8 @@
 # Investo Facile
 
-(Prima si chiamava "Portafoglio Trend Leva". La chiave di salvataggio nel browser `trendLeveragePortfolio.v1` resta la stessa, così chi lo usa già non perde i dati.)
+(Prima si chiamava "Portafoglio Trend Leva". La chiave nel browser è ancora `trendLeveragePortfolio.v1`; i dati hanno il campo `v: 2`. Un portafoglio delle versioni precedenti viene messo da parte in `trendLeveragePortfolio.v1.precedente` e si riparte da START.)
 
-App nel browser per investire in ETF acquistabili in Italia con 11 livelli di rischio, costruiti mescolando quattro strategie tratte dalla ricerca (Faber GTAA, Permanent Portfolio, Vigilant Asset Allocation, Leva 2x con trend). Pensata per chi non sa usare il computer: una schermata, un pulsante. I prezzi arrivano da un piccolo servizio su Cloudflare (il "Worker"), così chi usa l'app non deve registrarsi da nessuna parte.
+App nel browser per investire in ETF acquistabili in Italia con 11 livelli di rischio, costruiti con 5 ETF: una base fissa (Permanent Portfolio) e due parti che seguono il trend (borsa mondiale e S&P 500 a leva 2x). Un controllo al mese, poche operazioni, numeri al netto delle tasse italiane. Pensata per chi non sa usare il computer: una schermata, un pulsante. I prezzi arrivano da un piccolo servizio su Cloudflare (il "Worker"), così chi usa l'app non deve registrarsi da nessuna parte.
 
 **Prova l'app:** https://sax-optionomega.github.io/investo-facile/
 
@@ -15,6 +15,7 @@ Contenuto:
 | `app/index.html` | L'app completa (HTML, stile e codice in un solo file). GitHub la pubblica da sola a ogni modifica. |
 | `worker/worker.js` | Il servizio prezzi. Va incollato nel Worker Cloudflare. |
 | `test/test.mjs` | Test automatici del Worker con fonti simulate (facoltativi). |
+| `test/prova-app.mjs` | Prova completa dell'app in Edge con prezzi veri (`node test/prova-app.mjs`, solo Windows). |
 | `ricerca/` | Le simulazioni da cui vengono i livelli di rischio. |
 | `.github/workflows/pages.yml` | Esegue i test e pubblica la cartella `app` su GitHub Pages. |
 | `README.md` | Questo documento. |
@@ -29,8 +30,8 @@ Indirizzi attuali:
 
 ```
 Browser (app/index.html)
-   |  GET /history?symbols=VT,EEM,VBR,GLD&days=400                      -> segnali
-   |  GET /history?symbols=VWCE.MI,XS2L.MI,EIMI.MI,ZPRV.DE,SGLD.MI,XEON.MI&days=10  -> prezzi in euro
+   |  GET /history?symbols=VT,SPY,TLT,GLD,BIL&days=1100&adj=1           -> segnali, grafico, spia
+   |  GET /history?symbols=VWCE.MI,IS04.DE,SGLD.MI,XEON.MI,XS2L.MI&days=10  -> prezzi in euro
    v
 Worker Cloudflare (worker/worker.js)
    1. cache KV ancora fresca (meno di 6 ore)?  -> risponde subito
@@ -38,7 +39,7 @@ Worker Cloudflare (worker/worker.js)
    3. se tutte falliscono -> restituisce l'ultimo dato salvato (fino a 60 giorni), con "stale": true
 ```
 
-- **Segnali**: calcolati sugli ETF americani VT, EEM, VBR, GLD (storici lunghi e gratuiti).
+- **Segnali**: VT e SPY sopra o sotto la media di 200 giorni, sui prezzi di fine mese.
 - **Ordini**: eseguiti sugli ETF UCITS europei corrispondenti, con i prezzi in euro.
 - **Dati dell'utente**: restano solo nel browser (localStorage). Nessun server conserva i portafogli.
 
@@ -61,71 +62,44 @@ AGGIORNA          -> grafico del portafoglio, se non ci sono ordini
 4. Il riquadro principale mostra le **operazioni da fare**, numerate nell'ordine giusto (prima le vendite, poi gli acquisti), ognuna con quote e prezzo proposti e modificabili e il pulsante **FATTO**. Se non c'è niente da fare mostra il **grafico del portafoglio** (valore e soldi versati).
 5. In fondo al riquadro c'è **Aggiungi o togli soldi** (`st.flows`). Aggiungendo, l'app propone gli acquisti. Togliendo più della liquidità, la liquidità diventa negativa e l'app propone le vendite necessarie a coprirla.
 6. Ogni FATTO e ogni movimento di soldi si può annullare subito con **Annulla** nel messaggio verde.
-7. **Opzioni** è l'ultimo riquadro, chiuso all'inizio (si apre con la freccia), con: correzione di quote e liquidità, registro operazioni, segnali di mercato, impostazioni della strategia (leva massima limitata a 2x), backup, regole e backtest, azzeramento.
+7. **Opzioni** è l'ultimo riquadro, chiuso all'inizio (si apre con la freccia), con: correzione di quote e liquidità, registro operazioni, segnali di mercato, impostazioni degli ordini, backup, regole e backtest, azzeramento.
 
-8. I riquadri **Andamento del portafoglio**, **Andamento della borsa mondiale** e **Rischio** sono chiusi all'inizio e si aprono con la freccia. **Rischio** contiene uno slider da 1 a 11 (costante `PF`). Il grafico piccolo confronta il livello con S&P 500 e Treasury 7-10 anni (costante `MINI`, generata da `ricerca/livelli95.mjs`). Le tre strategie di base hanno tutte lo stesso peso e da un livello all'altro cambia solo la quota di leva: i pesi non sono ottimizzati sul passato (studio in `ricerca/bt10.mjs`). La **spia di salute** (`levelHealth`, `renderHealth`) simula ogni livello negli ultimi 12 mesi e lo confronta con i percentili `q` in `PF` (dal 1995): verde sopra il 25°, giallo tra 5° e 25°, rosso sotto il 5°. È solo informativa: le regole di cambio automatico provate in `ricerca/bt9.mjs` e `bt11.mjs` non hanno dato vantaggi affidabili. Per ogni livello il riquadro mostra composizione, studi di riferimento, rendimento medio annuo e perdita massima in euro sui soldi versati (con la percentuale tra parentesi) e il valore dopo 21 anni. **USA IL LIVELLO N** salva `st.set.pf` e propone gli ordini. I nuovi portafogli partono dal livello 3 (`DEF_LEVEL`). Chi aveva già un portafoglio resta sulla strategia originale (`APP`) finché non sceglie un livello. La strategia originale non è più nello slider, perché il livello 2 rende poco meno con meno della metà della perdita.
-
-Componenti (`COMP`): **Faber GTAA** (SSRN 962461: CSSPX, EXUS, IBTM, SXRS, SGLD, ognuno al 20% se sopra la media di 10 mesi, altrimenti XEON; mensile), **Permanent Portfolio** (CSSPX, IS04, SGLD, XEON al 25%; fisso), **Vigilant Asset Allocation** (SSRN 3002624: 100% sul migliore tra CSSPX/EXUS/EIMI/IBTM, oppure tra LQDE/IBTM/XEON se un mercato ha momentum negativo; mensile), **Leva 2x con trend** (SSRN 2741701: XS2L se SPY è sopra la media di 200 giorni, altrimenti XEON; settimanale).
-
-| Livello | Faber, Permanent, VAA (ciascuna) | Leva 2x | Rend. annuo (2006-26) | Perdita max (1995-26) | Caso sfavorevole | Anno peggiore |
-|---|---|---|---|---|---|---|
-| 1 | un terzo | 0% | 6,8% | −11,2% | −14% | −9,3% |
-| 2 | 30% | 10% | 7,5% | −11,9% | −15% | −10,8% |
-| 3 | 28% | 16% | 7,9% | −12,6% | −18% | −11,7% |
-| 4 | 25% | 25% | 8,5% | −14,6% | −22% | −13,0% |
-| 5 | 23% | 31% | 8,9% | −16,8% | −25% | −13,8% |
-| 6 | 21% | 37% | 9,2% | −19,5% | −29% | −14,7% |
-| 7 | 19% | 43% | 9,6% | −22,1% | −33% | −15,7% |
-| 8 | 17% | 49% | 9,9% | −26,4% | −36% | −18,4% |
-| 9 | 14% | 58% | 10,4% | −33,7% | −42% | −22,4% |
-| 10 | 11% | 67% | 10,8% | −40,3% | −47% | −26,3% |
-| 11 | 8% | 76% | 11,2% | −46,3% | −52% | −30,0% |
-
-Statistiche e curve attuali dei livelli: `ricerca/livelli95.mjs` (dati con `scarica-dati-lunghi.sh`). Gli ordini sono simulati 2 sedute dopo la fine del mese e 1 seduta dopo il segnale settimanale della leva (`node livelli95.mjs 2 1`, valori predefiniti); perdita massima e anno peggiore sono i peggiori tra questo caso e quello con la leva eseguita subito. `levelHealth` usa gli stessi ritardi: se cambi uno, cambia anche l'altro. Costo del ritardo in `ricerca/bt14.mjs`, effetto fine mese in `ricerca/bt15.mjs`. "Caso sfavorevole": perdita massima in 20 anni superata in 1 storia su 10, su 4000 storie ricampionate a blocchi. Gli altri file `bt*.mjs` sono gli studi preparatori.
-
-Nuovi ETF (verificati su Yahoo e, per LQDE, su Borsa Italiana): CSSPX IE00B5BMR087 (Borsa Italiana), EXUS IE0006WW1TQ4 (Borsa Italiana), IBTM IE00B1FZS798 (Borsa Italiana), LQDE IE0032895942 (Borsa Italiana), IS04 IE00BSKRJZ44 (Xetra), SXRS IE00BDFL4P12 (Xetra). IBTM, IS04 e LQDE sono a distribuzione: le cedole arrivano sul conto e vanno aggiunte alla liquidità con "Correggi il portafoglio".
-
-Faber, VAA, Leva 2x e la spia usano i segnali di `MOM` (SPY, EFA, EEM, AGG, LQD, IEF, SHY, BIL, DBC, GLD, TLT) scaricati con `adj=1`, cioè con dividendi e cedole (funzione `pfSignals`). Le scelte mensili usano l'ultima chiusura del mese precedente, già dalla mattina del primo giorno di borsa del mese nuovo, e restano uguali per tutto il mese. **Il Worker va ripubblicato** con la versione nuova (parametro `adj`): con quello vecchio i segnali arrivano senza dividendi e il momentum delle obbligazioni risulta sottostimato. Se si imposta `ALLOWED_SYMBOLS`, deve contenere anche questi simboli e i ticker dei nuovi ETF.
-
-Simulazioni: `ricerca/bt2.mjs` (2006-2026, ETF USA equivalenti, ribilanciamento mensile o settimanale, 0,1% per operazione, leva al costo del tasso a 3 mesi più 0,6% annuo).
-
-Il rendimento mostrato è calcolato sui soldi versati (capitale iniziale più aggiunte meno prelievi), non solo sul capitale iniziale. La versione precedente dell'app è in `backup/index-originale-2026-12-15.html`.
+8. I riquadri **Andamento del portafoglio**, **Andamento della borsa mondiale** e **Rischio** sono chiusi all'inizio e si aprono con la freccia. **Rischio** contiene lo slider da 1 a 11 (costante `PF`), il grafico con S&P 500 e Treasury 7-10 anni (costante `MINI`) e la **spia di salute** (`levelHealth`, `renderHealth`): gli ultimi 12 mesi del livello confrontati con i percentili `q` dal 1996 (verde sopra il 25°, giallo 5°-25°, rosso sotto il 5°). È solo informativa. I nuovi portafogli partono dal livello 3 (`DEF_LEVEL`).
 
 ## 2b. Le regole della strategia
 
-Parametri predefiniti in `app/index.html`, costante `DEF` (modificabili anche dalla sezione Impostazioni dell'app):
+Livello n = base per (11 − n) × 10%, più (n − 1) × 5% in ciascuna delle due parti con trend (`COMP`, `weights`):
 
-| Parametro | Chiave | Default |
-|---|---|---|
-| Volatilità obiettivo | `tv` | 18 (%) |
-| Leva massima del nucleo | `max` | 1,5x |
-| Esposizione in trend negativo | `off` | 0,3x |
-| Soglia di ribilanciamento | `thr` | 2 (% del portafoglio) |
-| Ordine minimo | `min` | 200 € |
-| Calo per acquisto extra | `dthr` | 20 (% dal massimo di VT) |
-| Quota extra per gradino | `dadd` | 10 (punti %) |
-| Gradini massimi | `dmax` | 1 (0 = regola disattivata) |
+- **Base sempre uguale** (Permanent Portfolio): 25% VWCE, 25% IS04, 25% SGLD, 25% XEON (`BASE_W`).
+- **Borsa mondiale con trend** (Faber, SSRN 962461): VWCE se a fine mese VT è sopra la media di 200 giorni, altrimenti XEON.
+- **Leva 2x con trend** (Gayed-Bilello, SSRN 2741701): XS2L se a fine mese SPY è sopra la media di 200 giorni, altrimenti XEON.
 
-**Nucleo (80%, costante `CORE`)**
-- Esposizione E = volatilità obiettivo / volatilità realizzata di VT a 60 giorni, con tetto `max`.
-- Se VT è sotto la media a 200 giorni, E scende al massimo a `off`. Banda dell'1% (isteresi): da rialzo si passa a ribasso solo sotto media × 0,99, da ribasso a rialzo solo sopra media × 1,01.
-- E fino a 1: solo VWCE (peso 0,8 × E). E sopra 1: una parte va su XS2L (S&P 500 2x). Pesi: XS2L = 0,8 × (E−1), VWCE = 0,8 × (2−E).
+| Livello | Base | Rend. netto annuo | Perdita max | Caso sfavorevole | Anno peggiore | Ordini l'anno |
+|---|---|---|---|---|---|---|
+| 1 | 100% | 4,7% | −15,4% | −22% | −10,3% | 3 |
+| 2 | 90% | 4,8% | −15,3% | −22% | −12,8% | 9 |
+| 3 | 80% | 5,2% | −18,2% | −24% | −14,9% | 9 |
+| 4 | 70% | 5,5% | −21,9% | −28% | −16,8% | 9 |
+| 5 | 60% | 5,7% | −25,1% | −32% | −18,7% | 9 |
+| 6 | 50% | 5,9% | −28,7% | −37% | −20,8% | 9 |
+| 7 | 40% | 6,1% | −32,0% | −42% | −23,0% | 9 |
+| 8 | 30% | 6,3% | −36,8% | −47% | −25,2% | 9 |
+| 9 | 20% | 6,4% | −40,4% | −52% | −27,3% | 8 |
+| 10 | 10% | 6,5% | −43,7% | −56% | −28,6% | 9 |
+| 11 | 0% | 6,6% | −47,7% | −62% | −31,1% | 6 |
 
-**Satellite (20%)**
-- EIMI 7% (segnale EEM), ZPRV 7% (segnale VBR), SGLD 6% (segnale GLD).
-- Ognuno è in portafoglio solo se il suo indicatore è sopra la media a 200 giorni (stessa banda dell'1%).
-- Quello che non è investito va in XEON (monetario in euro).
+Tutto in euro, dal 2000 al 2026, **al netto** di tasse italiane 2026 (26%, 12,5% sui titoli di Stato, minusvalenze degli ETF non compensabili tra ETF), bollo 0,2%, 5 € + 0,05% a ordine su 25.000 €, ordini 2 sedute dopo la scelta. Rendimento: media di 4 giorni di scelta nel mese; perdite: le peggiori dei 4. Fonte: `ricerca/livelli2027.mjs`, che scrive `livelli2027.json` (dati con `scarica-dati-lunghi.sh` e `scarica-dati-euro.sh`).
 
-**Acquisto nei ribassi**
-- A ogni aggiornamento l'app calcola il calo di VT dal massimo (`st.sig.dip.peak`, aggiornato a ogni download).
-- Ogni `dthr`% di calo aggiunge un gradino, fino a `dmax` gradini. Ogni gradino sposta `dadd` punti da XEON a VWCE, anche con trend negativo.
-- I gradini restano finché VT non torna entro il 5% dal massimo, poi si azzerano.
-- Backtest 2006-2026: circa +0,3/0,5 punti di rendimento annuo; perdita massima del 2008 da −22,5% a −27,1%.
-- Nota: al primo download il massimo è calcolato sugli ultimi 400 giorni, poi viene aggiornato a ogni download successivo.
+Perché queste regole: `ricerca/bt17.mjs` ha mostrato che le strategie precedenti (Faber GTAA, VAA, leva settimanale), con 30-40 ordini l'anno, perdevano 2-4 punti l'anno in tasse e costi; `bt18.mjs` ha confrontato famiglie più semplici. Nessuna sezione di `ricerca/` garantisce i risultati futuri.
 
-**Ordini**
-- Un ordine è proposto solo se lo scostamento dall'obiettivo supera sia la soglia percentuale sia l'ordine minimo.
-- Quote intere: `floor(importo / prezzo)`. Prima le vendite, poi gli acquisti, nei limiti della liquidità.
+**Scelta del mese** (`pfSignals`): usa l'ultima chiusura del mese precedente ed è pronta dalla mattina del primo giorno di borsa. Resta uguale per tutto il mese.
+
+**Ordini** (`orderList`)
+- Regola 5/25: si interviene se una posizione dista `thr` punti (5) o un quarto del suo peso (`REL`), e almeno `min` euro (200). Allora si sistemano tutte quelle che distano almeno l'1%.
+- Altrimenti, se la liquidità ferma supera il 3% e 1,5 volte `min`, si fa un solo acquisto sulla parte più indietro, senza vendere.
+- Prelievo piccolo: una sola vendita. Prelievo grande: si riducono tutte le posizioni.
+- Quote intere. Prima le vendite, poi gli acquisti nei limiti della liquidità.
+- Tasse stimate sulle vendite (`taxOf`): guadagno rispetto al prezzo medio × `tax` dell'ETF. L'utente può correggerle. Cedole di IS04 e bollo si registrano con "Correggi il portafoglio".
 
 ---
 
@@ -135,68 +109,58 @@ Tutto il codice è nel blocco `<script>` in fondo al file.
 
 | Cosa | Dove (cerca il nome) |
 |---|---|
-| Elenco ETF: nome, ISIN, ruolo, segnale, ticker Yahoo, peso satellite | `const UNIVERSE` |
-| Indicatori usati per i segnali | `const PROXIES` |
-| Quota del nucleo | `const CORE` |
-| Parametri predefiniti | `const DEF` |
+| Elenco ETF: nome, ISIN, aliquota, ticker Yahoo | `const UNIVERSE` |
+| Parti del portafoglio e livelli con le statistiche | `const COMP`, `const PF`, `const REF` |
+| Indicatori scaricati per segnali e spia | `const MOM` |
+| Parametri degli ordini | `const DEF`, `REL` |
 | Indirizzo del Worker | `const WORKER` |
-| Chiave di salvataggio nel browser | `const KEY` (`trendLeveragePortfolio.v1`) |
-| Media mobile e volatilità | `function sma`, `function vol` |
-| Calcolo dei trend | `function signals` |
-| Calo dal massimo e gradini dell'acquisto extra | `function dipLevel` |
-| Pesi obiettivo ed esposizione | `function targets` |
-| Elenco ordini (vendite, poi acquisti nei limiti della liquidità; vendite obbligate se la liquidità è negativa) | `function orderList` |
-| Registrazione di un ordine eseguito (quantità, prezzo, nuova quotazione) | `function execOrder` |
-| Aggiungi / togli soldi | `function cashOp` |
-| Soldi versati (capitale + aggiunte − prelievi) | `function invested` |
-| Aggiornamento completo (segnali + prezzi), usato da START e AGGIORNA | `async function refreshAll` |
-| Serie del grafico trend (VT e media 200 gg, ultimo anno) | `function trendChart` |
-| Download segnali dal Worker (700 giorni, per avere la media sul grafico) | `async function fetchSeries` |
-| Download prezzi in euro dal Worker | `async function fetchPrices` |
-| Disegno della schermata | `function render`, `renderValue`, `renderTrend`, `renderMain`, `drawTrend`, `drawHist` |
-| Riquadro Opzioni | `function renderOpts`, `<details id="opts">` |
-| Pulsanti ed eventi | sezione `/* ---------- eventi ---------- */` |
+| Chiave e versione dei dati nel browser | `const KEY`, `const VER` |
+| Primo giorno di borsa e prossimo controllo | `firstOpen`, `lastCheck`, `nextCheck` |
+| Pesi obiettivo | `weights`, `plan` |
+| Segnali del mese e spia | `pfSignals`, `levelHealth` |
+| Elenco ordini e tasse stimate | `orderList`, `taxOf` |
+| Registrazione di un ordine | `execOrder` |
+| Aggiungi / togli soldi | `cashOp` |
+| Aggiornamento completo, usato da START e AGGIORNA | `refreshAll` |
+| Disegno della schermata | `render`, `renderValue`, `renderTrend`, `renderMain`, `renderRisk`, `drawHist` |
+| Riquadro Opzioni | `renderOpts`, `renderSignals`, `<details id="opts">` |
+| Grafici delle regole | `const BTD`, `bChart`, `drawRules` |
 
 Lo stato salvato nel browser ha questa forma (è anche il formato del backup):
 
 ```json
 {
+	"v": 2,
 	"capital": 10000,
-	"start": "2026-12-06",
-	"cash": 1234.56,
-	"pos": { "VWCE": { "qty": 50, "price": 132.44, "avg": 128.10, "pdate": "2026-12-04" } },
-	"set": { "tv": 18, "max": 1.5, "off": 0.3, "thr": 2, "min": 200, "dthr": 20, "dadd": 10, "dmax": 1 },
-	"sig": { "date": "2026-12-04", "fetched": "2026-12-06", "sample": false, "data": { "VT": { "price": 0, "sma": 0, "dist": 0, "vol": 0, "trend": true } }, "dip": { "peak": 152.1, "dd": -0.008, "lvl": 0 } },
-	"flows": [ { "date": "2026-12-10", "amount": 1000 } ],
-	"trades": [ { "date": "2026-12-06", "id": "VWCE", "side": "buy", "qty": 30, "price": 132.4, "fee": 5 } ],
-	"hist": [ { "date": "2026-12-06", "value": 10000, "E": 1.17, "inv": 10000 } ]
+	"start": "2027-01-04",
+	"cash": 234.56,
+	"pos": { "VWCE": { "qty": 10, "price": 166.5, "avg": 160.1, "pdate": "2027-01-04" } },
+	"set": { "thr": 5, "min": 200, "pf": "L3" },
+	"sig": { "date": "2027-01-04", "pf": { "month": "2026-12-31", "wt": { "p": 0, "m": 0, "on": true, "date": "2026-12-31" }, "lrs": {}, "health": {} }, "data": { "VT": {} }, "chart": {} },
+	"flows": [ { "date": "2027-02-10", "amount": 1000 } ],
+	"trades": [ { "date": "2027-01-04", "id": "VWCE", "side": "sell", "qty": 3, "price": 170, "fee": 5, "tax": 7.2 } ],
+	"hist": [ { "date": "2027-01-04", "value": 10000, "E": 0.4, "inv": 10000 } ]
 }
 ```
 
-Se cambi la struttura dello stato in modo incompatibile, cambia anche `KEY` (es. `.v2`), altrimenti i browser degli utenti caricano dati nel formato vecchio.
+Se cambi la struttura dello stato in modo incompatibile, aumenta `VER`: i dati vecchi vengono messi da parte.
 
 ---
 
 ## 4. Modifiche frequenti
 
 **Cambiare un ETF o il suo ticker per i prezzi**
-In `UNIVERSE` modifica la riga, il campo `yh` è il ticker Yahoo (`.MI` Borsa Italiana, `.DE` Xetra). Prima di pubblicare verifica che il Worker lo trovi:
+In `UNIVERSE` modifica la riga: `yh` è il ticker Yahoo (`.MI` Borsa Italiana, `.DE` Xetra), `tax` l'aliquota sui guadagni. Prima di pubblicare verifica che il Worker lo trovi:
 `https://prezzi-trend.sassi-mauro.workers.dev/history?symbols=NUOVO.MI&days=10` deve rispondere `"ok": true`.
 
-**Cambiare i pesi dei satellite**
-Campo `w` in `UNIVERSE` (es. `w:.07`). La somma dei satellite più `CORE` deve restare 1 (oggi 0,8 + 0,07 + 0,07 + 0,06).
+**Cambiare le regole o i pesi**
+Vanno cambiati insieme `weights`/`COMP` nell'app e `W_` in `ricerca/livelli2027.mjs`; poi si rilancia lo studio e si riportano i numeri in `PF`, `REF`, `MINI`, `BTD`, nel testo "Come funzionano le regole" e in questa pagina.
 
-**Cambiare un indicatore di segnale**
-Campo `proxy` in `UNIVERSE` e la chiave corrispondente in `PROXIES`. Deve essere un simbolo con almeno 201 giorni di storico.
-
-**Cambiare i parametri predefiniti**
-`const DEF`. Vale solo per i portafogli avviati dopo la modifica: chi ha già un portafoglio mantiene le sue impostazioni.
+**Se cambiano le tasse**
+`tax` in `UNIVERSE`, il paragrafo "Le tasse" nelle regole e la funzione `sim` nello studio.
 
 **Cambiare indirizzo del Worker**
 `const WORKER`.
-
-**Testi dell'interfaccia**
-Sono nell'HTML in alto (sezioni `segnali`, `portafoglio`, `ordini`, `storico`, `impostazioni`) e nel testo "Come funzionano le regole". Se cambi le regole nel codice, aggiorna anche quel testo.
 
 ---
 

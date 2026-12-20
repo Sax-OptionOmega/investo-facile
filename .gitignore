@@ -3,3 +3,5 @@ ricerca/data/
 node_modules/
 .claude/
 ricerca/long/
+ricerca/eur/
+test/out/
