@@ -1,0 +1,91 @@
+// Backtest di 10 portafogli dalla letteratura SSRN + la strategia attuale dell'app.
+import fs from "fs";
+process.argv[2] = "data";
+const cur = await import("./bt.mjs");
+const DIR = "data";
+function load(t) {
+	const j = JSON.parse(fs.readFileSync(`${DIR}/${t}.json`, "utf8")).chart.result[0];
+	const off = j.meta.gmtoffset || 0, q = j.indicators.quote[0].close, a = j.indicators.adjclose ? j.indicators.adjclose[0].adjclose : q;
+	const m = new Map();
+	j.timestamp.forEach((ts, i) => { if (q[i] > 0 && a[i] > 0) m.set(new Date((ts + off) * 1000).toISOString().slice(0, 10), a[i]); });
+	return m;
+}
+const T = ["SPY", "EFA", "EEM", "VBR", "GLD", "TLT", "IEF", "SHY", "DBC", "LQD", "AGG", "VT"];
+const S = Object.fromEntries(T.map((t) => [t, load(t)]));
+const IRX = (() => { const j = JSON.parse(fs.readFileSync(`${DIR}/%5EIRX.json`, "utf8")).chart.result[0]; const m = new Map(); j.timestamp.forEach((ts, i) => { const c = j.indicators.quote[0].close[i]; if (c != null) m.set(new Date((ts + j.meta.gmtoffset) * 1000).toISOString().slice(0, 10), c / 100); }); return m; })();
+const dates = [...S.SPY.keys()].filter((d) => d >= "2005-01-01").sort();
+const N = dates.length;
+let lr = 0.03; const rf = dates.map((d) => (IRX.has(d) ? (lr = IRX.get(d)) : lr));
+// rendimenti giornalieri (null = asset non ancora quotato)
+const R = {};
+for (const t of T) R[t] = dates.map((d, i) => { const p = dates[i - 1]; if (!p) return null; const x = S[t].get(d), y = S[t].get(p); return x && y ? x / y - 1 : null; });
+R.WORLD = dates.map((d, i) => R.VT[i] ?? (R.SPY[i] === null ? null : 0.55 * R.SPY[i] + 0.45 * (R.EFA[i] ?? 0)));
+R.CASH = dates.map((d, i) => (i ? rf[i - 1] / 252 : 0));
+R.INTL = dates.map((d, i) => (R.EFA[i] === null ? null : 0.82 * R.EFA[i] + 0.18 * (R.EEM[i] ?? R.EFA[i]))); // 67% estero: sviluppati + emergenti
+R.SPX2 = dates.map((d, i) => (R.SPY[i] === null ? null : 2 * R.SPY[i] - rf[i - 1] / 252 - 0.006 / 252)); // XS2L
+// indice di prezzo (total return) per segnali
+const IDX = {};
+for (const k in R) { let v = 100; IDX[k] = R[k].map((r) => (v *= 1 + (r ?? 0))); }
+const avail = (k, i) => R[k][i] !== null;
+const isMonthEnd = (i) => i === N - 1 || dates[i + 1].slice(5, 7) !== dates[i].slice(5, 7);
+const isWeekEnd = (i) => i === N - 1 || new Date(dates[i + 1]).getUTCDay() < new Date(dates[i]).getUTCDay();
+const sma = (k, i, n) => { let s = 0; for (let j = i - n + 1; j <= i; j++) s += IDX[k][j]; return s / n; };
+// prezzo a fine mese m mesi fa (approssimato con 21 sedute)
+const mret = (k, i, m) => IDX[k][i] / IDX[k][Math.max(0, i - 21 * m)] - 1;
+const hasHist = (k, i, n) => i - n >= 0 && R[k][i - n + 1] !== null && avail(k, i);
+
+// motore generico: weightsFn(i) -> pesi; rebalance quando when(i)
+function sim(weightsFn, when, from = "2006-01-01") {
+	const i0 = dates.findIndex((d) => d >= from);
+	let pos = {}, val = 10000; const eq = [];
+	for (let i = i0; i < N; i++) {
+		if (i > i0) { let v = 0; for (const k in pos) { pos[k] *= 1 + (R[k][i] ?? R.CASH[i]); v += pos[k]; } val = v; }
+		if (i === i0 || when(i)) {
+			let w = weightsFn(i);
+			// asset non ancora disponibili -> liquidità
+			const w2 = {}; let miss = 0;
+			for (const k in w) { if (w[k] && avail(k, i)) w2[k] = (w2[k] || 0) + w[k]; else miss += w[k] || 0; }
+			if (miss) w2.CASH = (w2.CASH || 0) + miss;
+			const keys = new Set([...Object.keys(pos), ...Object.keys(w2)]);
+			let traded = 0; for (const k of keys) traded += Math.abs((w2[k] || 0) * val - (pos[k] || 0));
+			val -= traded * 0.001;
+			pos = {}; for (const k in w2) pos[k] = w2[k] * val;
+		}
+		eq.push([dates[i], Object.values(pos).reduce((a, b) => a + b, 0) || val]);
+	}
+	return eq;
+}
+const fixed = (w) => sim(() => w, isMonthEnd);
+
+function st(eq) {
+	const s = cur.stats(eq); const vals = eq.map((x) => x[1]);
+	const dr = vals.slice(1).map((v, i) => v / vals[i] - 1); const m = dr.reduce((a, b) => a + b, 0) / dr.length;
+	const vol = Math.sqrt(dr.reduce((a, b) => a + (b - m) ** 2, 0) / dr.length * 252);
+	const yr = (y) => { const a = eq.filter((x) => x[0].startsWith(String(y))); const p = eq.filter((x) => x[0] < String(y)); return (a.at(-1)[1] / (p.length ? p.at(-1)[1] : a[0][1]) - 1); };
+	const rfAvg = 0.0145;
+	return { cagr: +(s.cagr * 100).toFixed(1), mdd: +(s.mdd * 100).toFixed(1), worst: +(s.worst * 100).toFixed(1), vol: +(vol * 100).toFixed(1), sharpe: +((s.cagr - rfAvg) / vol).toFixed(2), x: +s.final.toFixed(2), y2008: +(yr(2008) * 100).toFixed(1), y2022: +(yr(2022) * 100).toFixed(1) };
+}
+// Componenti tattiche: pesi calcolati solo alla loro data di decisione (fine mese o fine settimana) e poi tenuti fermi.
+function gtaaW(i){const w={};for(const k of ["SPY","EFA","IEF","DBC","GLD"]){const ok=hasHist(k,i,210)&&IDX[k][i]>sma(k,i,210);w[ok?k:"CASH"]=(w[ok?k:"CASH"]||0)+.2}return w}
+function vaaW(i){const m13612=(k)=>(12*mret(k,i,1)+4*mret(k,i,3)+2*mret(k,i,6)+mret(k,i,12))/19;const off=["SPY","EFA","EEM","AGG"],def=["LQD","IEF","SHY"];
+ if(!off.every((k)=>hasHist(k,i,260)))return{SHY:1};const sc=off.map((k)=>[k,m13612(k)]);
+ if(sc.every(([,x])=>x>0))return{[sc.sort((a,b)=>b[1]-a[1])[0][0]]:1};return{[def.map((k)=>[k,m13612(k)]).sort((a,b)=>b[1]-a[1])[0][0]]:1}}
+function lrsW(i){return hasHist("SPY",i,200)&&IDX.SPY[i]>sma("SPY",i,200)?{SPX2:1}:{CASH:1}}
+const PPW={SPY:.25,TLT:.25,GLD:.25,SHY:.25};
+function blend(parts){ // parts: [[peso, "gtaa"|"vaa"|"lrs"|"pp"], ...]
+ const cache={};
+ return sim((i)=>{const w={};for(const [a,id] of parts){
+  if(id==="pp")cache.pp=PPW;
+  else if(id==="lrs"){if(isWeekEnd(i)||!cache.lrs)cache.lrs=lrsW(i)}
+  else if(isMonthEnd(i)||!cache[id])cache[id]=id==="gtaa"?gtaaW(i):vaaW(i);
+  for(const k in cache[id])w[k]=(w[k]||0)+a*cache[id][k]}return w},(i)=>isWeekEnd(i)||isMonthEnd(i));
+}
+const C=[
+ [[1,"gtaa"]],[[.75,"gtaa"],[.25,"pp"]],[[.5,"gtaa"],[.5,"pp"]],[[.5,"gtaa"],[.5,"vaa"]],[[.25,"gtaa"],[.75,"vaa"]],[[.5,"pp"],[.5,"vaa"]],
+ [[1,"vaa"]],[[.8,"vaa"],[.2,"lrs"]],[[.65,"vaa"],[.35,"lrs"]],[[.5,"vaa"],[.5,"lrs"]],[[.35,"vaa"],[.65,"lrs"]],[[.2,"vaa"],[.8,"lrs"]],[[1,"lrs"]],
+ [[.5,"gtaa"],[.5,"lrs"]],[[.34,"gtaa"],[.33,"vaa"],[.33,"lrs"]],[[.25,"pp"],[.25,"gtaa"],[.25,"vaa"],[.25,"lrs"]]
+];
+const res=C.map((p)=>({p,...st(blend(p))}));
+res.sort((a,b)=>b.mdd-a.mdd);
+for(const r of res){const dom=res.find(q=>q!==r&&q.cagr>=r.cagr&&q.mdd>=r.mdd&&(q.cagr>r.cagr||q.mdd>r.mdd));console.log(r.p.map(([a,id])=>Math.round(a*100)+"% "+id).join(" + ").padEnd(50),r.cagr,r.mdd,"peggiore",r.worst,"x",r.x,dom?"battuto":"OK")}
+fs.writeFileSync("blends.json",JSON.stringify(res));

@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investo Facile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090e;--ink:#e6edf5;--mute:#8b98ab;--line:#1c2638;--panel:#0e1420;--g2:#101828;--red:#ff4d5e;--btn:#2f7cff;--cyan:#22d3ee;--azz:#4da3ff;--yel:#ffd23f;--grn:#2bd576}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:700 17px Inter,sans-serif;min-height:52px;padding:0 22px;border-radius:10px;border:2px solid var(--btn);background:var(--btn);color:#fff;cursor:pointer;white-space:nowrap}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--grn);border-color:var(--grn);color:#04220f}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border-color:#33435f}
+button.sm{min-height:38px;font-size:14px;padding:0 14px;border-width:1px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,textarea{font:17px Inter,sans-serif;padding:10px 12px;border:1px solid #2a3956;border-radius:8px;background:#0a0f19;color:var(--ink);width:100%}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.msg{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;border-radius:10px;font-size:16px;margin:0 0 12px}.msg span{flex:1 1 300px}
+.msg.err{background:color-mix(in srgb,var(--red) 15%,transparent)}.msg.ok{background:color-mix(in srgb,var(--grn) 14%,transparent)}
+.chip{display:inline-block;font:700 14px Inter,sans-serif;padding:4px 12px;border-radius:99px;letter-spacing:.04em}
+.chip.up{background:color-mix(in srgb,var(--grn) 18%,transparent);color:var(--grn)}.chip.down{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+
+/* barra in alto */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(14px,calc((100% - 980px)/2));border-bottom:1px solid var(--line);background:#05070b}
+.brand{display:flex;align-items:center;gap:.2em;font:800 var(--tf)/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap;margin-right:auto;padding-bottom:6px;color:#f6faff;text-shadow:0 1px 0 #a9dbe8,0 2px 0 #5fbdd3,0 3px 0 #2b93ad,0 4px 0 #1b6f86,0 5px 0 #124f61,0 8px 10px rgba(0,0,0,.75)}
+.brand svg{width:.8em;height:.8em;flex:none;filter:drop-shadow(0 2px 0 #14839a) drop-shadow(0 2px 0 #0f5566) drop-shadow(0 4px 4px rgba(0,0,0,.7))}
+/* livello accanto al titolo: stessa dimensione (--tf), colore del livello */
+.top{--tf:min(70px,calc((100vw - 270px)/10))}
+.lvl{display:flex;align-items:center;gap:.16em;font:800 calc(var(--tf)*.914)/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap;margin-right:auto;padding-bottom:4px;--s:color-mix(in srgb,currentColor 55%,#000);--s2:color-mix(in srgb,currentColor 32%,#000);text-shadow:0 1px 0 var(--s),0 2px 0 var(--s),0 3px 0 var(--s),0 4px 0 var(--s2),0 5px 0 var(--s2),0 8px 10px rgba(0,0,0,.75)}
+.brand:has(+.lvl:not([hidden])){margin-right:.65em}
+.welcome .top{--tf:clamp(36px,8.4vw,70px)}
+.lvl svg{position:relative;top:1px;height:.766em;width:auto;flex:none;overflow:visible;filter:drop-shadow(0 3px 0 #26303f) drop-shadow(0 4px 4px rgba(0,0,0,.7))}
+@media(max-width:600px){.top{--tf:min(8.6vw,50px)}.brand:has(+.lvl:not([hidden])){margin-right:.4em}.topbtns,.topbtns button{flex:1 1 100%}}
+.welcome .top{justify-content:center}.welcome .brand{margin-right:0}
+.topbtns{display:flex;gap:10px;flex-wrap:wrap}.topbtns button.go{font-size:20px;padding:0 34px;letter-spacing:.04em}
+
+/* schermata unica */
+.screen{flex:1;display:flex;flex-direction:column;padding:14px max(14px,calc((100% - 980px)/2)) 28px}
+.dash{display:flex;flex-direction:column;gap:14px}
+.todo{margin:6px 0;text-align:center;font-size:clamp(19px,2.5vw,24px);line-height:1.4;color:var(--ink);text-wrap:balance}.todo strong{color:var(--grn);font-weight:700}.todo b{white-space:nowrap}
+.left{display:flex;flex-direction:column;gap:14px}
+.ctitle{font-size:15px;color:var(--mute);font-weight:600;margin:0}
+.bigv{font:700 clamp(36px,4.4vw,52px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.gain{font-size:16px}
+.vtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.spark{flex:0 1 300px;min-width:200px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.spark svg{width:100%;height:96px;display:block}.spark text{font:11px Inter,sans-serif;fill:var(--mute)}
+@media(max-width:600px){.spark{flex:1 1 100%}}
+.ptbl{margin-top:14px;font-size:16px}.ptbl th,.ptbl td{padding:10px 8px}.ptbl th:first-child,.ptbl td:first-child{padding-left:0}.ptbl th:last-child,.ptbl td:last-child{padding-right:0}
+.ptbl tbody td{vertical-align:baseline}.ptbl .cash td{border-top:1px solid var(--line);color:var(--grn);font-weight:600}
+.fold{padding:0}.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px 14px;padding:14px 20px;border-radius:14px}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{font-size:24px;margin-right:auto}#tChip{flex:none}#tChip .chip{white-space:nowrap}.fold>summary #rNow{text-align:right}
+.fbtn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--g2);display:grid;place-items:center}.fbtn::before{content:"";width:10px;height:10px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}.fold[open]>summary .fbtn::before{transform:translateY(3px) rotate(225deg)}.fold>summary:hover .fbtn{border-color:var(--mute)}
+.fbody{padding:4px 20px 18px}
+.rlevel{display:flex;align-items:baseline;gap:12px;margin:14px 0 4px}.rnum{font:700 48px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}#rName{font-size:18px;font-weight:600}
+.rtop{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;margin:10px 0 8px}.rleft{flex:1 1 280px}.rmini{flex:1 1 400px;min-width:0}.rmini{position:relative;cursor:zoom-in;border-radius:10px}.rmini>svg{display:block;width:100%;height:130px}.zoomi{position:absolute;top:4px;left:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:var(--g2);color:var(--ink)}.zoomi svg{width:18px;height:18px}.rmini:hover .zoomi{border-color:var(--mute)}
+dialog#zoom{width:min(1100px,96vw);max-height:96vh;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}dialog#zoom::backdrop{background:rgba(0,0,0,.75)}
+.zhead{display:flex;align-items:center;gap:12px}.zhead h2{font-size:24px;margin-right:auto}#zSub{margin:6px 0 10px;font-size:16px}#zSvg{display:block;width:100%;height:min(56vh,500px)}#zSvg text{font:13px Inter,sans-serif;fill:var(--mute)}
+.zleg{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:10px;font-size:16px}.zleg i{display:inline-block;width:20px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}.zleg b{margin-left:6px;white-space:nowrap}#zNote{margin-bottom:0}@media(max-width:600px){dialog#zoom{padding:14px}#zSvg{height:42vh}.zhead h2{font-size:20px}.zleg{font-size:15px;gap:4px 18px}#zSub{font-size:15px}#zNote{font-size:13px}}
+.rmini text{font:11px Inter,sans-serif;fill:var(--mute)}.rmini .leg{gap:4px 14px;margin-top:4px}
+.rslider{width:100%;height:44px;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.rslider::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--grn),var(--yel) 55%,var(--red))}
+.rslider::-moz-range-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--grn),var(--yel) 55%,var(--red))}
+.rslider::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-12px;border-radius:50%;background:#fff;border:4px solid var(--btn);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.rslider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--btn)}
+.rticks{position:relative;height:20px;font-size:13px;color:var(--mute)}.rticks span{position:absolute;top:0;transform:translateX(-50%)}.rends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.rbox{background:var(--g2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rbox span{font-size:14px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbox b{display:block;white-space:nowrap;font:700 clamp(24px,2.9vw,32px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px}.rbox b small{display:block;font-size:.65em;font-weight:600;margin-top:2px}.rbox em{font-style:normal;font-size:15px}
+@media(max-width:860px){.rstats{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.rstats{grid-template-columns:minmax(0,1fr)}.rticks{font-size:12px}}
+.warnbox{margin:16px 0 0;padding:12px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--yel) 45%,transparent);border-left:5px solid var(--yel);background:color-mix(in srgb,var(--yel) 10%,transparent);color:var(--yel);font-weight:700;font-size:17px}
+.warnbox::before{content:"\26A0\FE0E  "}
+.sigh{font:700 16px 'Inter Tight',sans-serif;margin:18px 0 4px}.sigh:first-child{margin-top:0}.sigh small{font:400 13px Inter,sans-serif;color:var(--mute);margin-left:6px}.sigres{margin:6px 0 0;font-size:15px}.sigres b{color:var(--grn)}
+.histnote{color:var(--mute);padding:18px 0 22px;margin:0}
+.trend{display:flex;flex-direction:column;min-height:0}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tchart{position:relative;height:260px;margin:8px 0}.tchart svg,.hist svg{position:absolute;inset:0;width:100%;height:100%}
+.tchart text,.hist text{font:12px Inter,sans-serif;fill:var(--mute)}
+.hist .gbig{filter:drop-shadow(3px 4px 3px rgba(0,0,0,.85))}.hist .gbig text{font-weight:800;fill:#fff;stroke:#0b111c;stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tcap{font-size:16px;margin:8px 0 0}
+.main{display:flex;flex-direction:column;min-height:0;padding:0}
+#mSub{margin:0;padding:0 20px 8px;font-size:16px}
+.mbody{padding:0 20px;display:flex;flex-direction:column}
+.hist{position:relative;height:300px;margin-bottom:8px}
+.cashbar{border-top:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.cashbar .lab{flex:1 1 100%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:15px}
+.cashbar input{max-width:220px}
+.ord input,.cashbar input{height:52px}
+.ord{display:grid;grid-template-columns:44px minmax(0,1fr) 6em 7.5em 7.5em auto;gap:10px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ord:last-of-type{border-bottom:0}
+.ord .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--g2);border:1px solid var(--line)}
+.ord .what b{font:700 20px "Inter Tight",sans-serif;display:block}.ord b.buy{color:var(--grn)}.ord b.sell{color:var(--red)}
+.ord button{min-width:110px}.ord{align-items:end}.ord .n,.ord .what{align-self:center}.ord>div:has(input){display:flex;flex-direction:column}
+.note{font-size:14px;color:var(--mute);margin:10px 0 14px}
+.empty{color:var(--mute);padding:10px 0}
+.startv{display:grid;place-items:center;flex:1}
+.startv .card{max-width:860px;width:100%;padding:28px}.kexp{margin-top:16px;background:var(--g2);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:16px}.kexp ul{margin:8px 0 0;padding-left:20px}.kexp li{margin:6px 0}.kexp li b{color:var(--ink)}.kexp .pc{display:inline-block;min-width:3.2em;font-weight:700}
+.kcap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.kcap h1{flex:0 1 auto}.kcap .bigin{flex:0 1 260px}
+.startv .sh2{font-size:clamp(22px,2.6vw,28px);margin-top:26px}
+.startv h1{font-size:clamp(26px,3vw,34px)}
+.srow{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+.bigin{font-size:28px!important;min-height:64px;flex:1 1 220px;max-width:320px}
+button.big{font-size:24px;min-height:64px;padding:0 48px;letter-spacing:.05em}
+.steps{margin:20px 0 0;padding-left:24px;font-size:18px;line-height:1.75}.steps b{color:var(--grn)}
+@media(max-width:760px){.ord{grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 6px}.ord>*{grid-column:span 4}.ord .n{grid-column:span 2}.ord .what{grid-column:3/-1}.ord button{grid-column:1/-1;width:100%}.ord label{white-space:nowrap}}
+@media(max-width:600px){.tchart{height:220px}.hist{height:260px}.cashbar input{max-width:none;flex:1 1 100%}.cashbar button{flex:1}}
+
+/* riquadro opzioni */
+.obody{display:flex;flex-direction:column;gap:12px}.obody>*{min-width:0}
+#optMsg{position:sticky;top:108px;z-index:3;background:var(--panel);border-radius:10px}#optMsg .msg{margin:0}#optMsg:empty{display:none}
+@media(max-width:600px){#optMsg{top:150px}.fold>summary{padding:14px 16px;gap:8px}.fold>summary h2{font-size:20px}#tChip .chip{font-size:12px;padding:4px 9px}.fold>summary #rNow{display:none}}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.sec summary{cursor:pointer;padding:14px 18px;font-weight:600}details.sec[open] summary{border-bottom:1px solid var(--line)}
+.pad{padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px}.grid>div{display:flex;flex-direction:column;justify-content:flex-end}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font-size:12px;color:var(--mute);font-weight:600}tbody tr:last-child td{border-bottom:0}
+.tick{color:var(--cyan);font-weight:700;font-family:"Inter Tight",sans-serif}
+.rules{padding:6px 18px 18px;font-size:15px}.rules p{margin:6px 0 10px;max-width:110ch}.rules h3{font:700 18px "Inter Tight",sans-serif;margin:24px 0 8px}.rules ol,.rules ul{padding-left:22px;margin:6px 0;max-width:110ch}.rules li{margin:7px 0}
+.rules .ctitle{font-weight:600;margin-top:18px!important;color:var(--ink);font-size:15px}.bchart{position:relative;height:320px;margin:6px 0 4px}.bchart svg{position:absolute;inset:0;width:100%;height:100%}.bchart text{font:12px Inter,sans-serif;fill:var(--mute)}
+.blegend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute)}.blegend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.btbl{border:1px solid var(--line);border-radius:10px}.btbl td,.btbl th{padding:9px 12px}
+.only-s{display:none;white-space:nowrap;font-size:13px}@media(max-width:600px){.hide-s{display:none}.only-s{display:block}.ptbl{font-size:15px}.ptbl th,.ptbl td{padding:10px 4px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+	<div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 17 L8 11 L12 14 L20 5" stroke="#22d3ee" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Investo Facile</div>
+	<div class="lvl" id="lvl" hidden></div>
+	<div class="topbtns" id="topBtns"></div>
+</header>
+
+<main class="screen">
+	<div id="msg" role="status" aria-live="polite"></div>
+
+	<section class="startv" id="startView">
+		<div class="card">
+			<div class="kcap"><h1><label for="initCap" style="all:inherit;display:inline">1. Quanti euro vuoi investire?</label></h1><input id="initCap" class="bigin" type="number" min="0" step="100" value="10000"></div>
+			<h1 class="sh2">2. Quanto rischio vuoi correre?</h1>
+			<p class="mute" style="margin:6px 0 0">Sposta il cursore: più a destra si guadagna di più, ma nei momenti brutti si perde di più. Potrai cambiarlo anche dopo.</p>
+			<div class="rtop"><div class="rleft"><div class="rlevel"><span class="rnum" id="kNum">3</span><span id="kName"></span></div>
+			<p class="small mute" id="kDesc" style="margin:0 0 8px"></p></div>
+			<div class="rmini" role="button" tabindex="0" aria-label="Ingrandisci il grafico" title="Ingrandisci"><span class="zoomi" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M8.5 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM12.6 12.6L17 17M8.5 6v5M6 8.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><svg id="kMini" role="img"></svg><div class="leg"><span><i id="kMiniC"></i><span id="kMiniL"></span></span><span><i style="background:#aeb9ca"></i>S&amp;P 500</span><span><i style="background:#4da3ff"></i>Obbligazioni medio termine</span></div></div></div>
+			<input id="kSlider" class="rslider" type="range" min="1" max="11" step="1" value="3" aria-label="Livello di rischio da 1, il più prudente, a 11, il più rischioso">
+			<div class="rticks" aria-hidden="true"><span style="left:calc(18px + (100% - 36px) * 0)">1</span><span style="left:calc(18px + (100% - 36px) * 0.1)">2</span><span style="left:calc(18px + (100% - 36px) * 0.2)">3</span><span style="left:calc(18px + (100% - 36px) * 0.3)">4</span><span style="left:calc(18px + (100% - 36px) * 0.4)">5</span><span style="left:calc(18px + (100% - 36px) * 0.5)">6</span><span style="left:calc(18px + (100% - 36px) * 0.6)">7</span><span style="left:calc(18px + (100% - 36px) * 0.7)">8</span><span style="left:calc(18px + (100% - 36px) * 0.8)">9</span><span style="left:calc(18px + (100% - 36px) * 0.9)">10</span><span style="left:calc(18px + (100% - 36px) * 1)">11</span></div>
+			<div class="rends" aria-hidden="true"><span>Prudente</span><span>Audace</span></div>
+			<div class="rstats">
+				<div class="rbox"><span>Rendimento medio annuo</span><b id="kRet" style="color:var(--grn)"></b></div>
+				<div class="rbox"><span>Perdita massima</span><b id="kDd" style="color:var(--red)"></b></div>
+				<div class="rbox"><span>Dopo 21 anni</span><b id="kFin" style="color:var(--grn)"></b></div>
+			</div>
+			<div class="kexp"><strong>Com'è fatto questo portafoglio</strong><ul id="kExp"></ul></div>
+			<p class="warnbox">I risultati passati non garantiscono quelli futuri.</p><p class="note">Simulazione con dati reali dal 2006 al 2026. Nel grafico, "Obbligazioni medio termine" sono titoli di Stato USA a 7-10 anni, tenuti sempre.</p>
+			<div class="srow"><button id="startBtn" class="go big">START</button></div>
+			<ol class="steps">
+				<li>Scrivi la cifra e scegli il livello di rischio.</li>
+				<li>Premi <b>START</b>: il programma ti dice cosa comprare.</li>
+				<li>Fai gli acquisti sul tuo conto e, dopo ognuno, premi <b>FATTO</b>.</li>
+				<li>Ogni venerdì sera premi <b>AGGIORNA</b> e fai quello che ti dice.</li>
+			</ol>
+		</div>
+	</section>
+
+	<section class="dash" id="dash" hidden>
+		<p class="todo" id="todo" hidden></p>
+		<div class="left">
+			<div class="card">
+				<div class="vtop"><div>
+				<p class="ctitle">Valore del portafoglio</p>
+				<div class="bigv" id="vVal">–</div>
+				<div class="gain" id="vGain"></div>
+				<div class="small mute" id="vUpd" style="margin-top:4px"></div>
+				</div><div class="spark" title="Andamento del portafoglio"><svg id="spark" role="img" aria-label="Andamento del portafoglio in miniatura"></svg><span class="small mute" id="sparkLab"></span></div></div>
+				<div id="vPos"></div>
+			</div>
+		</div>
+		<details class="card fold main" id="mainCard">
+			<summary><h2 id="mTitle"></h2><i class="fbtn" aria-hidden="true"></i></summary>
+			<p id="mSub" class="mute"></p>
+			<div class="mbody" id="mBody"></div>
+			<div class="cashbar">
+				<div class="lab"><strong>Aggiungi o togli soldi</strong><span class="mute" id="cashNow"></span></div>
+				<input id="cashAmt" type="number" min="0" step="100" placeholder="Euro" aria-label="Euro da aggiungere o togliere">
+				<button id="addCash" class="go">AGGIUNGI</button>
+				<button id="subCash" class="red">TOGLI</button>
+			</div>
+		</details>
+		<details class="card fold trend" id="trendCard">
+				<summary><h2>Andamento della borsa mondiale</h2><span id="tChip"></span><i class="fbtn" aria-hidden="true"></i></summary><div class="fbody">
+				<div class="tchart" id="tBox"><svg id="tSvg" role="img" aria-label="Borsa mondiale e media a 200 giorni"></svg></div>
+				<div class="leg"><span><i style="background:var(--grn)"></i>Borsa sopra la media</span><span><i style="background:var(--red)"></i>Borsa sotto la media</span><span><i style="background:var(--yel)"></i>Media 200 giorni</span></div>
+				<p class="tcap" id="tCap"></p>
+			</div></details>
+		<details class="card fold risk" id="riskCard">
+			<summary><h2>Rischio</h2><span class="mute" id="rNow"></span><i class="fbtn" aria-hidden="true"></i></summary><div class="fbody">
+			<p class="mute" style="margin:6px 0 0">Sposta il cursore: più a destra si guadagna di più, ma nei momenti brutti si perde di più. Ogni livello mescola alcune strategie tratte dagli studi più citati.</p>
+			<div class="rtop"><div class="rleft"><div class="rlevel"><span class="rnum" id="rNum">6</span><span id="rName"></span></div>
+			<p class="small mute" id="rRef" style="margin:0 0 4px"></p>
+			<p id="rDesc" style="margin:0 0 10px"></p></div>
+			<div class="rmini" role="button" tabindex="0" aria-label="Ingrandisci il grafico" title="Ingrandisci"><span class="zoomi" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M8.5 3a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM12.6 12.6L17 17M8.5 6v5M6 8.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><svg id="rMini" role="img"></svg><div class="leg"><span><i id="rMiniC"></i><span id="rMiniL"></span></span><span><i style="background:#aeb9ca"></i>S&amp;P 500</span><span><i style="background:#4da3ff"></i>Obbligazioni medio termine</span></div></div></div>
+			<input id="rSlider" class="rslider" type="range" min="1" max="11" step="1" value="6" aria-label="Livello di rischio da 1, il più prudente, a 11, il più rischioso">
+			<div class="rticks" aria-hidden="true"><span style="left:calc(18px + (100% - 36px) * 0)">1</span><span style="left:calc(18px + (100% - 36px) * 0.1)">2</span><span style="left:calc(18px + (100% - 36px) * 0.2)">3</span><span style="left:calc(18px + (100% - 36px) * 0.3)">4</span><span style="left:calc(18px + (100% - 36px) * 0.4)">5</span><span style="left:calc(18px + (100% - 36px) * 0.5)">6</span><span style="left:calc(18px + (100% - 36px) * 0.6)">7</span><span style="left:calc(18px + (100% - 36px) * 0.7)">8</span><span style="left:calc(18px + (100% - 36px) * 0.8)">9</span><span style="left:calc(18px + (100% - 36px) * 0.9)">10</span><span style="left:calc(18px + (100% - 36px) * 1)">11</span></div>
+			<div class="rends" aria-hidden="true"><span>Prudente</span><span>Audace</span></div>
+			<div class="rstats">
+				<div class="rbox"><span>Rendimento medio annuo</span><b id="rRet" style="color:var(--grn)"></b><em id="rRetE"></em></div>
+				<div class="rbox"><span>Perdita massima</span><b id="rDd" style="color:var(--red)"></b><em id="rDdE"></em></div>
+				<div class="rbox"><span>Dopo 21 anni</span><b id="rFin" style="color:var(--grn)"></b><em id="rFinE"></em></div>
+			</div>
+			<div class="row" id="rApplyRow"></div>
+			<p class="note" id="rComp"></p><p class="note" style="margin-bottom:0">Nel grafico, "Obbligazioni medio termine" sono titoli di Stato USA a 7-10 anni, tenuti sempre. Simulazione con dati reali dal 2006 al 2026 (crisi del 2008, Covid 2020, inflazione 2022) sugli ETF americani equivalenti, con il costo della leva e lo 0,1% su ogni operazione; tasse e cambio euro/dollaro esclusi. Tutti gli ETF si comprano in Italia (Borsa Italiana o Xetra).</p><p class="warnbox" style="margin-bottom:0">I risultati passati non garantiscono quelli futuri.</p>
+		</div></details>
+		<details class="card fold" id="opts">
+			<summary><h2>Opzioni</h2><i class="fbtn" aria-hidden="true"></i></summary>
+	<div class="fbody obody">
+		<div id="optMsg"></div>
+		<details class="sec"><summary>Correggi il portafoglio</summary><div class="pad">
+			<p class="small mute" style="margin:0 0 10px">Usa questa tabella solo se le quote o la liquidità non corrispondono al tuo conto. Il prezzo medio è quello a cui hai comprato in media: serve a calcolare il guadagno di ogni titolo.</p>
+			<div class="scroll"><table id="fixTbl"><thead><tr><th>ETF</th><th style="width:8em">Quote</th><th style="width:9em;white-space:nowrap">Prezzo medio €</th><th style="width:9em">Prezzo oggi €</th><th class="num">Controvalore</th></tr></thead><tbody></tbody>
+			<tfoot><tr><td><strong>Liquidità sul conto</strong></td><td colspan="3"><input id="fixCash" type="number" step="0.01" aria-label="Liquidità in euro"></td><td></td></tr></tfoot></table></div>
+			<div class="row"><button id="fixSave">Salva correzioni</button></div>
+		</div></details>
+		<details class="sec"><summary>Registro operazioni</summary><div class="scroll"><table id="logTbl"><thead><tr><th>Data</th><th>Operazione</th><th class="num">Importo</th></tr></thead><tbody></tbody></table></div></details>
+		<details class="sec"><summary>Segnali di mercato</summary><div id="sigBox" class="pad"></div><div class="scroll" id="sigOld"><p class="pad small mute" style="margin:0;padding-bottom:0">Strategia originale (Trend Leva)</p><table id="sigTbl"><thead><tr><th>Indicatore</th><th class="hide-s">Guida</th><th class="num">Chiusura</th><th class="num">Media 200 gg</th><th class="num">Distanza</th><th class="num">Volatilità 60 gg</th><th>Trend</th></tr></thead><tbody></tbody></table></div></details>
+		<details class="sec"><summary>Impostazioni della strategia</summary><div class="pad">
+			<div class="grid">
+				<div><label for="sTv">Volatilità obiettivo (%)</label><input id="sTv" type="number" step="1" min="5" max="40"></div>
+				<div><label for="sMax">Leva massima nucleo (x, max 2)</label><input id="sMax" type="number" step="0.1" min="0.5" max="2"></div>
+				<div><label for="sOff">Esposizione con trend negativo (x)</label><input id="sOff" type="number" step="0.05" min="0" max="1"></div>
+				<div><label for="sThr">Soglia di ribilanciamento (%)</label><input id="sThr" type="number" step="0.5" min="0" max="10"></div>
+				<div><label for="sMin">Ordine minimo (€)</label><input id="sMin" type="number" step="50" min="0"></div>
+				<div><label for="sDthr">Calo per acquisto extra (%)</label><input id="sDthr" type="number" step="5" min="5" max="60"></div>
+				<div><label for="sDadd">Quota extra per gradino (punti)</label><input id="sDadd" type="number" step="1" min="0" max="30"></div>
+				<div><label for="sDmax">Gradini massimi (0 = disattivato)</label><input id="sDmax" type="number" step="1" min="0" max="4"></div>
+			</div>
+			<div class="row"><button id="setSave">Salva impostazioni</button><button id="setDef" class="ghost">Ripristina predefinite</button></div>
+		</div></details>
+		<details class="sec"><summary>Backup</summary><div class="pad">
+			<p class="small mute" style="margin:0">I dati restano solo in questo browser. Esporta un backup di tanto in tanto: cancellando i dati di navigazione si perdono.</p>
+			<div class="row"><button id="expBtn" class="ghost">Esporta backup</button><button id="impBtn" class="ghost">Importa backup</button></div>
+			<textarea id="bak" rows="4" style="margin-top:12px;display:none" aria-label="Backup in formato JSON"></textarea>
+		</div></details>
+		<details class="sec" id="rulesDet"><summary>Come funzionano le regole</summary><div class="rules">
+			<h3>In breve</h3>
+			<p>Investo Facile gestisce un portafoglio di ETF che si comprano in Italia, su Borsa Italiana o su Xetra. Tu scegli un <strong>livello di rischio da 1 a 11</strong>; il programma ti dice ogni volta cosa comprare e cosa vendere. Ogni livello mescola alcune di cinque strategie pubblicate da ricercatori e gestori. Le prime quattro le abbiamo scelte perché, tra gli 11 portafogli più citati che abbiamo simulato dal 2006 al 2026, sono le uniche che nessun altro batte: nessun altro ha reso di più perdendo meno. La quinta l'abbiamo aggiunta ai livelli dal 6 in su perché, mescolata alle altre, riduce le perdite. Più alto è il livello, più alto è stato il rendimento e più grande la perdita nei momenti brutti.</p>
+			<h3>Le cinque strategie</h3>
+			<ol>
+				<li><strong>Faber GTAA</strong> (Faber, SSRN 962461). Cinque parti uguali da 20%: azioni USA (CSSPX), azioni del resto del mondo (EXUS), obbligazioni USA a 7-10 anni (IBTM), materie prime (SXRS) e oro (SGLD). A fine mese ogni parte si confronta con la media degli ultimi 10 mesi del suo indicatore americano (SPY, EFA, IEF, DBC, GLD): se è sopra si tiene, se è sotto quella parte va nel monetario XEON.</li>
+				<li><strong>Permanent Portfolio</strong> (Harry Browne). Un quarto ciascuno in azioni USA (CSSPX), obbligazioni USA a oltre 20 anni (IS04), oro (SGLD) e liquidità (XEON). Non cambia mai: si ribilancia solo quando una parte si allontana troppo.</li>
+				<li><strong>Vigilant Asset Allocation, VAA</strong> (Keller e Keuning, SSRN 3002624). A fine mese calcola per azioni USA, resto del mondo, emergenti e obbligazioni (SPY, EFA, EEM, AGG) un punteggio di momentum: è la media dei rendimenti a 1, 3, 6 e 12 mesi, con più peso all'ultimo mese. Se sono tutti positivi, mette il 100% sul migliore (CSSPX, EXUS, EIMI o IBTM). Se anche uno solo è negativo, mette il 100% sul più forte tra obbligazioni societarie (LQDE), obbligazioni a 7-10 anni (IBTM) e liquidità (XEON).</li>
+				<li><strong>Leva 2x con trend</strong> (Gayed e Bilello, SSRN 2741701). Ogni settimana: se l'S&amp;P 500 è sopra la sua media di 200 giorni, tutto in XS2L (S&amp;P 500 con leva 2x); altrimenti tutto in XEON.</li>
+				<li><strong>Azioni-obbligazioni</strong> (Grossmann, Logical Invest: "Universal Investment Strategy"). A fine mese confronta 21 miscele tra azioni USA (CSSPX) e titoli di Stato USA a oltre 20 anni (IS04), da 0% a 100% a passi del 5%. Sceglie quella che negli ultimi 72 giorni di borsa ha reso di più rispetto ai suoi sbalzi (indicatori: SPY e TLT). Non passa mai alla liquidità.</li>
+			</ol>
+			<h3>Gli 11 livelli di rischio</h3>
+			<div class="scroll"><table class="btbl"><thead><tr><th>Livello e composizione</th><th class="num">Rendimento annuo</th><th class="num">Perdita massima</th><th class="num hide-s">Anno peggiore</th><th class="num">10.000 € diventano</th><th class="num hide-s">2008</th><th class="num hide-s">2022</th></tr></thead><tbody><tr><td><strong>1</strong> · 75% Faber + 25% Permanent</td><td class="num">6,2%</td><td class="num">−9,3%</td><td class="num hide-s">−5,7%</td><td class="num">35.200 €</td><td class="num hide-s">+2,0%</td><td class="num hide-s">−5,7%</td></tr><tr><td><strong>2</strong> · 50% Faber + 50% VAA</td><td class="num">7,6%</td><td class="num">−10,8%</td><td class="num hide-s">−7,6%</td><td class="num">46.000 €</td><td class="num hide-s">+9,1%</td><td class="num hide-s">−7,6%</td></tr><tr><td><strong>3</strong> · 25% Faber + 75% VAA</td><td class="num">8,2%</td><td class="num">−14,4%</td><td class="num hide-s">−9,9%</td><td class="num">52.500 €</td><td class="num hide-s">+12,6%</td><td class="num hide-s">−9,9%</td></tr><tr><td><strong>4</strong> · 25% ciascuno: Permanent, Faber, VAA, Leva 2x</td><td class="num">9,0%</td><td class="num">−15,1%</td><td class="num hide-s">−13,2%</td><td class="num">61.000 €</td><td class="num hide-s">+3,2%</td><td class="num hide-s">−13,2%</td></tr><tr><td><strong>5</strong> · 34% Faber + 33% VAA + 33% Leva 2x</td><td class="num">9,6%</td><td class="num">−17,1%</td><td class="num hide-s">−13,1%</td><td class="num">67.900 €</td><td class="num hide-s">+3,8%</td><td class="num hide-s">−13,1%</td></tr><tr><td><strong>6</strong> · 55% VAA + 25% Azioni-obbligazioni + 20% Leva 2x</td><td class="num">10,3%</td><td class="num">−17,6%</td><td class="num hide-s">−15,5%</td><td class="num">78.000 €</td><td class="num hide-s">+12,9%</td><td class="num hide-s">−15,5%</td></tr><tr><td><strong>7</strong> · 40% VAA + 25% Azioni-obbligazioni + 35% Leva 2x</td><td class="num">11,0%</td><td class="num">−19,8%</td><td class="num hide-s">−17,3%</td><td class="num">88.300 €</td><td class="num hide-s">+9,4%</td><td class="num hide-s">−17,3%</td></tr><tr><td><strong>8</strong> · 30% VAA + 25% Azioni-obbligazioni + 45% Leva 2x</td><td class="num">11,3%</td><td class="num">−21,4%</td><td class="num hide-s">−18,4%</td><td class="num">94.700 €</td><td class="num hide-s">+7,1%</td><td class="num hide-s">−18,4%</td></tr><tr><td><strong>9</strong> · 20% VAA + 25% Azioni-obbligazioni + 55% Leva 2x</td><td class="num">11,7%</td><td class="num">−23,0%</td><td class="num hide-s">−19,6%</td><td class="num">100.800 €</td><td class="num hide-s">+4,9%</td><td class="num hide-s">−19,6%</td></tr><tr><td><strong>10</strong> · 10% VAA + 25% Azioni-obbligazioni + 65% Leva 2x</td><td class="num">11,9%</td><td class="num">−24,6%</td><td class="num hide-s">−20,8%</td><td class="num">106.200 €</td><td class="num hide-s">+2,7%</td><td class="num hide-s">−20,8%</td></tr><tr><td><strong>11</strong> · 25% Azioni-obbligazioni + 75% Leva 2x</td><td class="num">12,2%</td><td class="num">−27,2%</td><td class="num hide-s">−22,0%</td><td class="num">110.700 €</td><td class="num hide-s">+0,5%</td><td class="num hide-s">−22,0%</td></tr><tr class="mute"><td>Borsa mondiale, compra e tieni</td><td class="num">7,7%</td><td class="num">−58,4%</td><td class="num hide-s">−40,7%</td><td class="num">47.400 €</td><td class="num hide-s">−40,7%</td><td class="num hide-s">−18,0%</td></tr><tr class="mute"><td>S&amp;P 500, compra e tieni</td><td class="num">10,4%</td><td class="num">−55,2%</td><td class="num hide-s">−36,8%</td><td class="num">79.700 €</td><td class="num hide-s">−36,8%</td><td class="num hide-s">−18,2%</td></tr></tbody></table></div>
+			<p class="note">Simulazione da gennaio 2006 a dicembre 2026. "Perdita massima": il calo più grande dal punto più alto al più basso. "Anno peggiore": il peggior anno solare, da gennaio a dicembre.</p>
+			<p class="ctitle">Come sarebbero cresciuti 10.000 € <span class="mute">(scala logaritmica: distanze uguali = stessa crescita percentuale)</span></p>
+			<div class="blegend" id="bLeg1"></div>
+			<div class="bchart"><svg id="bChart1" role="img" aria-label="Crescita di 10.000 euro dal 2006 per i livelli 1, 5, 8 e 11, la borsa mondiale e l'S&amp;P 500"></svg></div>
+			<p class="ctitle">Quanto si perdeva nei momenti peggiori <span class="mute">(calo rispetto al massimo precedente)</span></p>
+			<div class="blegend" id="bLeg2"></div>
+			<div class="bchart" style="height:240px"><svg id="bChart2" role="img" aria-label="Perdite dal massimo precedente per i livelli 1, 5 e 11 e la borsa mondiale"></svg></div>
+			<h3>Quando e come fare gli ordini</h3>
+			<ul>
+				<li>Una volta a settimana, il venerdì sera dopo la chiusura della borsa americana, premi <strong>AGGIORNA</strong> e fai le operazioni che compaiono.</li>
+				<li>Faber, VAA e Azioni-obbligazioni decidono solo dopo la fine del mese, quindi i cambi grossi arrivano di solito al primo aggiornamento del mese. Leva 2x può cambiare ogni settimana.</li>
+				<li>Un'operazione viene proposta solo se lo scostamento supera sia il 2% del portafoglio sia 200 €, per non pagare commissioni su piccole correzioni. Le due soglie si cambiano in Impostazioni.</li>
+				<li>Prima si vende, poi si compra con i soldi incassati.</li>
+				<li>IBTM, IS04 e LQDE pagano cedole sul conto: quando arrivano, aggiungile alla liquidità con "Correggi il portafoglio".</li>
+			</ul>
+			<h3>Cosa ci dicono i numeri</h3>
+			<ul>
+				<li>Nel 2008 la borsa mondiale ha perso il 41%. Tutti i livelli hanno chiuso l'anno in guadagno, tra +0,5% e +13%: le regole di trend e momentum avevano spostato quasi tutto su obbligazioni e liquidità.</li>
+				<li>Il 2022 è stato l'anno peggiore per quasi tutti i livelli, perché azioni e obbligazioni sono scese insieme e non c'era un posto sicuro dove spostarsi.</li>
+				<li>Dal livello 7 in su il rendimento è stato superiore all'S&amp;P 500, con una perdita massima molto più bassa. In cambio i livelli più alti dipendono molto da un solo ETF a leva (XS2L).</li>
+			</ul>
+			<h3>Limiti della simulazione</h3>
+			<ul>
+				<li>I calcoli usano gli ETF americani equivalenti, in dollari: manca l'effetto del cambio euro/dollaro. EXUS esiste solo dal 2023 ed è stato simulato con EFA.</li>
+				<li>Le tasse non sono incluse: in Italia si pagano a ogni vendita in guadagno e sulle cedole.</li>
+				<li>I livelli sono stati scelti guardando gli stessi dati della simulazione: il futuro sarà quasi certamente meno favorevole.</li>
+				<li>Le decisioni sono simulate alla chiusura; XS2L è simulato come due volte l'S&amp;P 500 giornaliero, meno il costo del prestito e le spese.</li>
+			</ul>
+			<h3>Rischi</h3>
+			<p>Gli ETF a leva si ribilanciano ogni giorno e perdono valore nei mercati che salgono e scendono senza una direzione. Trend e momentum reagiscono in ritardo e possono dare falsi segnali. VAA e Leva 2x mettono tutto su un solo ETF alla volta. È uno strumento di supporto, non una consulenza finanziaria.</p>
+			<h3>La strategia originale</h3>
+			<p>Chi ha iniziato con le prime versioni del programma usa la strategia "Trend Leva" finché non sceglie un livello. È fatta così: 80% azionario mondiale con leva regolata sulla volatilità (fino a 1,5x tramite XS2L) e filtro di trend a 200 giorni, più 20% tra oro, emergenti e piccole aziende USA. Nella simulazione ha reso l'8,2% annuo con una perdita massima del −28,4%; il livello 3 ha reso uguale perdendo la metà. Le voci di Impostazioni da "Volatilità obiettivo" a "Gradini massimi" valgono solo per questa strategia.</p>
+		</div></details>
+		<details class="sec"><summary>Azzera tutto</summary><div class="pad">
+			<p style="margin:0">Cancella il portafoglio e ricomincia da zero. Non si può annullare: prima esporta un backup.</p>
+			<div class="row" id="resetRow"><button id="resetBtn" class="red">Azzera tutto</button></div>
+		</div></details>
+	</div>
+</details>
+	</section>
+</main>
+
+<dialog id="zoom" aria-labelledby="zTitle">
+	<div class="zhead"><h2 id="zTitle"></h2><button id="zClose" class="ghost">CHIUDI</button></div>
+	<p class="mute" id="zSub"></p>
+	<svg id="zSvg" role="img"></svg>
+	<div class="zleg" id="zLeg"></div>
+	<p class="note" id="zNote"></p>
+</dialog>
+
+<script>
+{
+const KEY='trendLeveragePortfolio.v1';
+const UNIVERSE=[
+	{id:'VWCE',name:'Vanguard FTSE All-World (Acc)',isin:'IE00BK5BQT80',where:'Borsa Italiana, Xetra',role:'Nucleo 1x',proxy:'VT',yh:'VWCE.MI'},
+	{id:'XS2L',name:'Xtrackers S&P 500 2x Leveraged Daily Swap 1C',isin:'LU0411078552',where:'Borsa Italiana',role:'Nucleo 2x',proxy:'VT',yh:'XS2L.MI'},
+	{id:'EIMI',name:'iShares Core MSCI EM IMI (Acc)',isin:'IE00BKM4GZ66',where:'Borsa Italiana, Xetra',role:'Satellite 7%',proxy:'EEM',w:.07,yh:'EIMI.MI'},
+	{id:'ZPRV',name:'SPDR MSCI USA Small Cap Value Weighted',isin:'IE00BSPLC413',where:'Xetra',role:'Satellite 7%',proxy:'VBR',w:.07,yh:'ZPRV.DE'},
+	{id:'SGLD',name:'Invesco Physical Gold ETC',isin:'IE00B579F325',where:'Borsa Italiana',role:'Satellite 6%',proxy:'GLD',w:.06,yh:'SGLD.MI'},
+	{id:'XEON',name:'Xtrackers II EUR Overnight Rate Swap 1C',isin:'LU0290358497',where:'Borsa Italiana, Xetra',role:'Liquidità',proxy:null,yh:'XEON.MI'},
+	{id:'CSSPX',name:'iShares Core S&P 500 (Acc)',isin:'IE00B5BMR087',where:'Borsa Italiana',role:'Azioni USA',yh:'CSSPX.MI'},
+	{id:'EXUS',name:'Xtrackers MSCI World ex USA 1C',isin:'IE0006WW1TQ4',where:'Borsa Italiana',role:'Azioni paesi sviluppati esclusi USA',yh:'EXUS.MI'},
+	{id:'IBTM',name:'iShares $ Treasury Bond 7-10yr (Dist)',isin:'IE00B1FZS798',where:'Borsa Italiana',role:'Obbligazioni USA 7-10 anni',yh:'IBTM.MI'},
+	{id:'IS04',name:'iShares $ Treasury Bond 20+yr (Dist)',isin:'IE00BSKRJZ44',where:'Xetra',role:'Obbligazioni USA oltre 20 anni',yh:'IS04.DE'},
+	{id:'LQDE',name:'iShares $ Corp Bond (Dist)',isin:'IE0032895942',where:'Borsa Italiana',role:'Obbligazioni societarie USA',yh:'LQDE.MI'},
+	{id:'SXRS',name:'iShares Diversified Commodity Swap',isin:'IE00BDFL4P12',where:'Xetra',role:'Materie prime',yh:'SXRS.DE'}
+];
+// 11 livelli di rischio: miscele dei 4 portafogli "efficienti" emersi dalla ricerca (ricerca/bt3.mjs), piu' 25% di SPY-TLT
+// (uis) dal livello 6 in su perche' riduce le perdite (ricerca/bt7.mjs, livelli.mjs), scelte in modo che
+// rendimento e perdita massima crescano sempre insieme. Simulazione 2006-2026 sugli ETF USA equivalenti, 0,1% per operazione,
+// leva al costo del tasso a 3 mesi + 0,6% annuo, dati in USD (cambio e tasse esclusi).
+const COMP={
+	gtaa:{name:'Faber GTAA',ref:'Faber, SSRN 962461',desc:'azioni USA, resto del mondo, obbligazioni, materie prime e oro, ognuno tenuto solo se sopra la media di 10 mesi'},
+	pp:{name:'Permanent Portfolio',ref:'Browne',desc:'un quarto ciascuno in azioni USA, obbligazioni lunghe, oro e liquidità'},
+	vaa:{name:'Vigilant (VAA)',ref:'Keller-Keuning, SSRN 3002624',desc:'ogni mese il mercato più forte; se uno si indebolisce, obbligazioni sicure o liquidità'},
+	lrs:{name:'Leva 2x con trend',ref:'Gayed-Bilello, SSRN 2741701',desc:'S&P 500 a leva 2x sopra la media di 200 giorni, altrimenti liquidità'},
+	uis:{name:'Azioni-obbligazioni',ref:'Grossmann, Logical Invest',desc:'ogni mese la proporzione tra S&P 500 e titoli di Stato USA a lunga scadenza che è andata meglio negli ultimi 72 giorni rispetto agli sbalzi'}
+};
+const PF=[
+	{id:'L1',name:'Molto prudente',mix:[[.75,'gtaa'],[.25,'pp']],cagr:6.2,mdd:-9.3,worst:-5.7,x:3.52},
+	{id:'L2',name:'Prudente',mix:[[.5,'gtaa'],[.5,'vaa']],cagr:7.6,mdd:-10.8,worst:-7.6,x:4.6},
+	{id:'L3',name:'Prudente',mix:[[.25,'gtaa'],[.75,'vaa']],cagr:8.2,mdd:-14.4,worst:-9.9,x:5.25},
+	{id:'L4',name:'Moderato',mix:[[.25,'pp'],[.25,'gtaa'],[.25,'vaa'],[.25,'lrs']],cagr:9,mdd:-15.1,worst:-13.2,x:6.1},
+	{id:'L5',name:'Equilibrato',mix:[[.34,'gtaa'],[.33,'vaa'],[.33,'lrs']],cagr:9.6,mdd:-17.1,worst:-13.1,x:6.79},
+	{id:'L6',name:'Equilibrato',mix:[[.55,'vaa'],[.25,'uis'],[.2,'lrs']],cagr:10.3,mdd:-17.6,worst:-15.5,x:7.8},
+	{id:'L7',name:'Dinamico',mix:[[.4,'vaa'],[.25,'uis'],[.35,'lrs']],cagr:11,mdd:-19.8,worst:-17.3,x:8.83},
+	{id:'L8',name:'Dinamico',mix:[[.3,'vaa'],[.25,'uis'],[.45,'lrs']],cagr:11.3,mdd:-21.4,worst:-18.4,x:9.47},
+	{id:'L9',name:'Aggressivo',mix:[[.2,'vaa'],[.25,'uis'],[.55,'lrs']],cagr:11.7,mdd:-23,worst:-19.6,x:10.08},
+	{id:'L10',name:'Molto aggressivo',mix:[[.1,'vaa'],[.25,'uis'],[.65,'lrs']],cagr:11.9,mdd:-24.6,worst:-20.8,x:10.62},
+	{id:'L11',name:'Massimo rendimento',mix:[[.25,'uis'],[.75,'lrs']],cagr:12.2,mdd:-27.2,worst:-22,x:11.07}
+];
+for(const p of PF){p.desc=p.mix.map(([w,c])=>Math.round(w*100)+'% '+COMP[c].name).join(' + ');p.ref=p.mix.map(([,c])=>COMP[c].ref).join(' · ')}
+// la strategia originale del programma: resta attiva per chi la usa già, ma non è più nello slider
+const APP={id:'app',name:'Trend Leva (strategia originale)',cagr:8.2,mdd:-28.4,worst:-15.2,x:5.2};
+const PP_W={CSSPX:.25,IS04:.25,SGLD:.25,XEON:.25};
+const DEF_LEVEL='L3';
+// segnali (chiusure rettificate per dividendi e cedole) per i portafogli tattici
+const MOM=['SPY','EFA','EEM','AGG','LQD','IEF','SHY','BIL','DBC','GLD','TLT'];
+const PROXIES={VT:'Nucleo (VWCE, XS2L)',EEM:'EIMI',VBR:'ZPRV',GLD:'SGLD'};
+const CORE=0.8;
+const DEF={tv:18,max:1.5,off:0.3,thr:2,min:200,dthr:20,dadd:10,dmax:1};
+const LIM={tv:[5,40],max:[0.5,2],off:[0,1],thr:[0,10],min:[0,1e6],dthr:[5,60],dadd:[0,30],dmax:[0,4]};
+const WORKER='https://prezzi-trend.sassi-mauro.workers.dev';
+const setv=(s,k)=>s[k]===undefined||s[k]===null||!isFinite(s[k])?DEF[k]:s[k];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>isFinite(v)?v.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'}):'–';
+const pct=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})+'%':'–';
+const n2=v=>isFinite(v)?v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}):'–';
+const xx=v=>v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+'x';
+const r2=v=>Math.round(v*100)/100;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isoAgo=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const itDate=s=>{if(!s)return '–';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const daysSince=s=>{if(!s)return Infinity;const [y,m,d]=s.split('-').map(Number);return Math.floor((new Date()-new Date(y,m-1,d))/864e5)};
+const nextFriday=()=>{const d=new Date();d.setDate(d.getDate()+((5-d.getDay()+7)%7||7));return d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})};
+
+let mem=null,busy=false,undoSnap=null,resetAsk=false;const draft={};
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return mem}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=st}}
+function normalize(s){
+	if(!s||typeof s!=='object'||!(+s.capital>0))return null;
+	s.set={...DEF,...(s.set||{})};s.pos=s.pos&&typeof s.pos==='object'?s.pos:{};s.cash=+s.cash||0;
+	for(const k of ['flows','hist','trades'])if(!Array.isArray(s[k]))s[k]=[];
+	for(const id in s.pos){const p=s.pos[id];if(!p||typeof p!=='object')continue;if(!(+p.qty>0))delete p.avg;else if(!(+p.avg>0)){const a=avgFromTrades(s.trades,id,+p.qty);if(a)p.avg=a;else delete p.avg}}
+	return s;
+}
+/* prezzo medio di carico dopo un acquisto; le vendite non lo cambiano */
+function avgAfterBuy(held,avg,q,pr,fee){const c=q*pr+(+fee||0);return held>0?(avg>0?(held*avg+c)/(held+q):null):c/q}
+/* ricostruisce il prezzo medio dal registro; null se le quote non tornano (correzioni a mano) */
+function avgFromTrades(trades,id,qty){
+	let q=0,a=null;
+	for(const t of trades){if(!t||t.id!==id)continue;
+		if(t.side==='buy'){a=avgAfterBuy(q,a,+t.qty,+t.price,t.fee);q+=+t.qty}else{q-=+t.qty;if(q<=0){q=0;a=null}}}
+	return q===qty&&a>0?a:null;
+}
+let st=normalize(load());
+try{localStorage.removeItem(KEY+'.apikey')}catch(e){}
+
+/* ---------- strategia (funzioni pure) ---------- */
+function sma(a,n){if(a.length<n)return NaN;let s=0;for(let i=a.length-n;i<a.length;i++)s+=a[i];return s/n}
+function vol(a,n){if(a.length<n+1)return NaN;const r=[];for(let i=a.length-n;i<a.length;i++)r.push(Math.log(a[i]/a[i-1]));const m=r.reduce((x,y)=>x+y,0)/n;const v=r.reduce((x,y)=>x+(y-m)**2,0)/(n-1);return Math.sqrt(v*252)}
+function signals(series,prevTrend){
+	const out={};
+	for(const sym of Object.keys(PROXIES)){
+		const c=series[sym];if(!c)continue;
+		const p=c[c.length-1],m=sma(c,200),v=vol(c,60);
+		const prev=prevTrend&&prevTrend[sym];
+		let t;
+		if(prev===true)t=p>=m*0.99;else if(prev===false)t=p>m*1.01;else t=p>m;
+		out[sym]={price:p,sma:m,dist:p/m-1,vol:v,trend:t};
+	}
+	return out;
+}
+function dipLevel(prevDip,closes,s){
+	const last=closes[closes.length-1];
+	const peak=Math.max(prevDip&&prevDip.peak||0,...closes);
+	const dd=last/peak-1;const step=setv(s,'dthr')/100,mx=setv(s,'dmax');
+	let lvl=prevDip&&prevDip.lvl||0;
+	if(dd>-0.05||!(step>0)||!(mx>0))lvl=0;else lvl=Math.max(lvl,Math.min(Math.floor(-dd/step+1e-9),mx));
+	return {peak,dd,lvl};
+}
+function targets(sig,s,dip){
+	const w=Object.fromEntries(UNIVERSE.map(u=>[u.id,0]));
+	const vt=sig.VT;let E=0;
+	if(vt){E=Math.min(s.max,(s.tv/100)/vt.vol);if(!vt.trend)E=Math.min(E,s.off);E=Math.max(0,E)}
+	if(E<=1){w.VWCE=CORE*E}else{w.XS2L=CORE*(E-1);w.VWCE=CORE*(2-E)}
+	for(const u of UNIVERSE)if(u.w){w[u.id]=sig[u.proxy]&&sig[u.proxy].trend?u.w:0}
+	const used=()=>Object.keys(w).filter(k=>k!=='XEON').reduce((a,k)=>a+w[k],0);
+	let extra=0;if(dip&&dip.lvl>0){extra=Math.min(dip.lvl*setv(s,'dadd')/100,Math.max(0,1-used()));w.VWCE+=extra}
+	w.XEON=Math.max(0,1-used());
+	return {w,E,extra};
+}
+// Segnali mensili/settimanali dei portafogli tattici (chiusure rettificate). Le scelte mensili usano l'ultima chiusura del mese precedente.
+/* Azioni-obbligazioni: tra 21 miscele SPY/TLT (passo 5%, ribilanciate a fine mese) quella con il massimo
+   rendimento annualizzato / volatilita'^2.5 negli ultimi 72 giorni di borsa. Restituisce la quota di SPY alla posizione i. */
+function uisPick(spy,tlt,d,i,L=72,F=2.5){
+	const j=i-L,end=k=>k+1<d.length&&d[k].slice(0,7)!==d[k+1].slice(0,7);let s=j;while(s>0&&!end(s))s--;
+	let best=-Infinity,w=0;
+	for(let c=0;c<=20;c++){const ws=c*.05;let a=ws,b=1-ws,v=1,v0=1;const r=[];
+		for(let k=s+1;k<=i;k++){a*=spy[k]/spy[k-1];b*=tlt[k]/tlt[k-1];const t=a+b;if(k>j)r.push(t/v-1);v=t;if(k===j)v0=v;if(end(k)){a=v*ws;b=v*(1-ws)}}
+		const m=r.reduce((x,y)=>x+y,0)/L,sd=Math.sqrt(r.reduce((x,y)=>x+(y-m)**2,0)/(L-1)*252),z=((v/v0)**(252/L)-1)/sd**F;
+		if(z>best){best=z;w=ws}}
+	return Math.round(w*100)/100;
+}
+function pfSignals(m){
+	const L=k=>m[k].length-1,cur=m.SPY_d[L('SPY')].slice(0,7);
+	const me=k=>{let i=L(k);while(i>0&&m[k+'_d'][i].slice(0,7)>=cur)i--;return i};
+	const px=(k,i)=>m[k][i],ret=(k,i,mo)=>px(k,i)/px(k,Math.max(0,i-21*mo))-1;
+	const smaAt=(k,i,n)=>{let s=0;for(let j=i-n+1;j<=i;j++)s+=m[k][j];return s/n};
+	const out={month:m.SPY_d[me('SPY')]};
+	const g={};out.gtaaD=[];[['SPY','CSSPX'],['EFA','EXUS'],['IEF','IBTM'],['DBC','SXRS'],['GLD','SGLD']].forEach(([k,id])=>{const i=me(k);const sm=i>=209?smaAt(k,i,210):NaN;const on=i>=209&&px(k,i)>sm;g[on?id:'XEON']=(g[on?id:'XEON']||0)+.2;out.gtaaD.push({k,id,p:px(k,i),m:sm,on})});
+	out.gtaa=g;
+	const w13=k=>{const i=me(k);return (12*ret(k,i,1)+4*ret(k,i,3)+2*ret(k,i,6)+ret(k,i,12))/19};
+	const offv=[['SPY','CSSPX'],['EFA','EXUS'],['EEM','EIMI'],['AGG','IBTM']].map(([k,id])=>[id,w13(k)]);
+	const defv=[['LQD','LQDE'],['IEF','IBTM'],['SHY','XEON']].map(([k,id])=>[id,w13(k)]);
+	const pick=(arr)=>arr.slice().sort((x,y)=>y[1]-x[1])[0][0];
+	out.vaa={[offv.every(x=>x[1]>0)?pick(offv):pick(defv)]:1};
+	out.vaaD={off:offv.map(([id,s],j)=>({k:['SPY','EFA','EEM','AGG'][j],id,s})),def:defv.map(([id,s],j)=>({k:['LQD','IEF','SHY'][j],id,s})),attack:offv.every(x=>x[1]>0)};
+	const us=ret('SPY',me('SPY'),12),ex=ret('EFA',me('EFA'),12),bill=ret('BIL',me('BIL'),12);
+	out.gem={[Math.max(us,ex)<=bill?'IBTM':us>=ex?'CSSPX':'EXUS']:1};
+	const ls=L('SPY'),lm=smaAt('SPY',ls,200);out.lrs={[px('SPY',ls)>lm?'XS2L':'XEON']:1};out.lrsD={p:px('SPY',ls),m:lm,date:m.SPY_d[ls]};
+	const tm=Object.fromEntries(m.TLT_d.map((d,i)=>[d,m.TLT[i]])),ok=m.SPY_d.map((d,i)=>i).filter(i=>tm[m.SPY_d[i]]>0),ud=ok.map(i=>m.SPY_d[i]);
+	let ui=ud.length-1;while(ui>0&&ud[ui].slice(0,7)>=cur)ui--;
+	const us5=uisPick(ok.map(i=>m.SPY[i]),ud.map(d=>tm[d]),ud,ui);out.uis={CSSPX:us5,IS04:1-us5};
+	const c72=k=>{const a=k==='SPY'?ok.map(i=>m.SPY[i]):ud.map(d=>tm[d]);return a[ui]/a[ui-72]-1};out.uisD={w:us5,spy:c72('SPY'),tlt:c72('TLT'),date:ud[ui]};
+	return out;
+}
+const EQ={VWCE:1,CSSPX:1,EXUS:1,EIMI:1,ZPRV:1,XS2L:2};
+function pfOf(id){return PF.find(p=>p.id===id)||APP}
+// Pesi obiettivo del portafoglio scelto. E = esposizione del nucleo (strategia del programma) o quota in azioni (gli altri).
+function plan(){
+	if(!st||!st.sig)return null;
+	const P=pfOf(st.set.pf);
+	if(P.id==='app'){const t=targets(st.sig.data,st.set,st.sig.dip);return {...t,P}}
+	const w=Object.fromEntries(UNIVERSE.map(u=>[u.id,0]));
+	for(const [a,c] of P.mix){const base=c==='pp'?PP_W:st.sig.pf&&st.sig.pf[c];if(!base)return null;for(const k in base)w[k]+=a*base[k]}
+	const E=Object.keys(EQ).reduce((s,k)=>s+w[k]*EQ[k],0);
+	return {w,E,extra:0,P};
+}
+function holdings(){const h={};let tot=+st.cash||0;for(const u of UNIVERSE){const p=st.pos[u.id]||{};const v=(+p.qty||0)*(+p.price||0);h[u.id]=v;tot+=v}return {h,tot}}
+function invested(){return st.capital+st.flows.reduce((a,f)=>a+(+f.amount||0),0)}
+// Elenco ordini: prima le vendite, poi gli acquisti nei limiti della liquidità.
+// Con liquidità negativa (prelievo da coprire) le vendite necessarie sono sempre proposte.
+/* commissione prevista per un ordine: quella scritta nella casella, altrimenti l'ultima usata */
+function feeOf(id){const d=(draft[id]||{}).f;return Math.max(0,+(d!==undefined?d:st.fee)||0)}
+function orderList(){
+	if(!st.sig)return null;
+	const pl=plan();if(!pl)return null;
+	const {w,E}=pl;const {h,tot}=holdings();
+	const cash=+st.cash||0,base=Math.max(tot,0);
+	const band=Math.max(st.set.thr/100*base,st.set.min);
+	const list=UNIVERSE.map(u=>{const p=st.pos[u.id]||{};const tgt=w[u.id]*base,d=tgt-h[u.id];return {u,tgt,cur:h[u.id],d,pr:+p.price||0,held:+p.qty||0,act:Math.abs(d)>=band,qty:null}});
+	const sells=list.filter(x=>x.d<0).sort((a,b)=>a.d-b.d),buys=list.filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
+	if(cash<0){let need=-cash;for(const x of sells){if(need<=0)break;x.act=true;need+=x.d}}
+	let avail=cash;
+	for(const x of sells){if(!x.act||!x.pr)continue;const f=feeOf(x.u.id);let q=cash<0?Math.ceil((-x.d+f)/x.pr):Math.floor(-x.d/x.pr);q=Math.min(q,x.held);x.qty=q;if(q>0)avail+=q*x.pr-f}
+	for(const x of buys){if(!x.act||!x.pr)continue;const f=feeOf(x.u.id);x.qty=Math.floor(Math.min(x.d,Math.max(avail-f,0))/x.pr);if(x.qty>0)avail-=x.qty*x.pr+f}
+	for(const x of list)if(x.act&&x.qty===0)x.act=false;
+	return {list,sells,buys,E,tot,band};
+}
+
+/* ---------- dati ---------- */
+async function fetchSeries(){
+	const syms=Object.keys(PROXIES);
+	let j;
+	try{
+		const r=await fetch(WORKER+'/history?symbols='+syms.join(',')+'&days=700');
+		j=await r.json();
+		if(!r.ok)throw new Error(j&&j.error||('errore '+r.status));
+	}catch(e){throw new Error('servizio prezzi non raggiungibile ('+(e.message||e)+')')}
+	const res={},stale=[];
+	for(const sym of syms){
+		const x=j.results&&j.results[sym];
+		if(!x||!x.ok||!Array.isArray(x.data))throw new Error(sym+': '+(x&&x.error||'nessun dato ricevuto'));
+		if(x.data.length<201)throw new Error(sym+': storico troppo corto ('+x.data.length+' giorni)');
+		res[sym]=x.data.map(d=>+d[1]);res[sym+'_d']=x.data.map(d=>d[0]);
+		res[sym+'_date']=x.lastDate;
+		if(x.stale)stale.push(sym+' al '+itDate(x.lastDate));
+	}
+	res._stale=stale;
+	return res;
+}
+async function fetchMom(){
+	const r=await fetch(WORKER+'/history?symbols='+MOM.join(',')+'&days=700&adj=1');
+	const j=await r.json();if(!r.ok)throw new Error(j&&j.error||('errore '+r.status));
+	const res={};
+	for(const k of MOM){const x=j.results&&j.results[k];if(!x||!x.ok||!Array.isArray(x.data)||x.data.length<280)throw new Error(k+': dati insufficienti');res[k]=x.data.map(d=>+d[1]);res[k+'_d']=x.data.map(d=>d[0])}
+	return res;
+}
+async function fetchPrices(){
+	const list=UNIVERSE.filter(u=>u.yh);
+	const r=await fetch(WORKER+'/history?symbols='+list.map(u=>u.yh).join(',')+'&days=10');
+	const j=await r.json();
+	if(!r.ok)throw new Error(j&&j.error||('errore '+r.status));
+	const out={},miss=[],stale=[];
+	for(const u of list){
+		const x=j.results&&j.results[u.yh];
+		if(x&&x.ok&&isFinite(x.lastClose)){out[u.id]={price:x.lastClose,date:x.lastDate};if(x.stale)stale.push(u.id)}
+		else miss.push(u.id);
+	}
+	return {out,miss,stale};
+}
+async function fetchQuote(u){
+	const r=await fetch(WORKER+'/history?symbols='+encodeURIComponent(u.yh)+'&days=10');
+	const j=await r.json();const x=j&&j.results&&j.results[u.yh];
+	if(!r.ok||!x||!x.ok||!isFinite(x.lastClose))throw new Error(x&&x.error||(j&&j.error)||'quotazione non disponibile');
+	return {price:x.lastClose,date:x.lastDate,stale:!!x.stale};
+}
+// Serie per il grafico del trend: ultimi ~12 mesi di VT con la sua media a 200 giorni.
+function trendChart(c,d){
+	const N=Math.min(260,c.length-199);if(N<2)return null;
+	const s0=c.length-N;let s=0;for(let i=s0-199;i<=s0;i++)s+=c[i];
+	const p=[],m=[];
+	for(let k=s0;k<c.length;k++){if(k>s0)s+=c[k]-c[k-200];p.push(r2(c[k]));m.push(r2(s/200))}
+	return {p,m,d0:d[s0],d1:d[c.length-1]};
+}
+function applySeries(ser){
+	const prev=st.sig?Object.fromEntries(Object.entries(st.sig.data).map(([k,v])=>[k,v.trend])):null;
+	// il massimo per l'acquisto nei ribassi resta calcolato sugli ultimi 400 giorni, come prima
+	const cut=isoAgo(400),vt400=ser.VT.filter((_,i)=>ser.VT_d[i]>=cut);
+	const dip=dipLevel(st.sig&&!st.sig.sample?st.sig.dip:null,vt400.length?vt400:ser.VT,st.set);
+	st.sig={date:(ser.VT_date||today()).slice(0,10),fetched:today(),sample:false,data:signals(ser,prev),dip,chart:trendChart(ser.VT,ser.VT_d)};
+}
+function recordHist(){
+	const {tot}=holdings();const pl=plan();const E=pl?pl.E:null;
+	st.hist=st.hist.filter(x=>x.date!==today());st.hist.push({date:today(),value:r2(tot),E,inv:r2(invested())});
+}
+
+/* ---------- azioni ---------- */
+async function refreshAll(){
+	if(!st||busy)return false;
+	busy=true;clearMsg();render();
+	try{
+			const oldPf=st.sig&&st.sig.pf;
+		const ser=await fetchSeries();applySeries(ser);
+		const warn=[];if(ser._stale.length)warn.push('per i segnali ('+ser._stale.join(', ')+') uso l\'ultimo prezzo salvato');
+		try{st.sig.pf=pfSignals(await fetchMom())}catch(e){st.sig.pf=oldPf||null;if(pfOf(st.set.pf).id!=='app')warn.push('segnali del portafoglio non scaricati ('+(e.message||e)+')')}
+		try{
+			const pr=await fetchPrices();
+			for(const id in pr.out){const p=st.pos[id]=st.pos[id]||{qty:0};p.price=pr.out[id].price;p.pdate=pr.out[id].date}
+			if(pr.miss.length)warn.push('prezzo non disponibile per '+pr.miss.join(', ')+': inseriscilo a mano');
+			if(pr.stale.length)warn.push('prezzo non aggiornato per '+pr.stale.join(', '));
+		}catch(e){warn.push('prezzi in euro non scaricati ('+(e.message||e)+'): restano gli ultimi noti')}
+		for(const k in draft)delete draft[k];
+		st.lastRefresh=Date.now();recordHist();save();
+		if(warn.length)msg('Prezzi aggiornati, ma con qualche problema: '+warn.join('; ')+'. Controlla prima di comprare o vendere.');
+		return true;
+	}
+	catch(e){msg('Non sono riuscito a scaricare i prezzi ('+(e.message||e)+'). Controlla la connessione a internet e riprova tra qualche minuto.');return false}
+	finally{busy=false;render()}
+}
+async function execOrder(id,side,btn){
+	const u=UNIVERSE.find(x=>x.id===id);if(!u||!st)return;
+	const q=+$('oq-'+id).value,pr=+$('op-'+id).value,fi=$('of-'+id),fee=r2(+fi.value);
+	if(!(q>0)||Math.floor(q)!==q){msg(id+': scrivi un numero di quote intero maggiore di zero.');$('oq-'+id).focus();return}
+	if(!(pr>0)){msg(id+': scrivi il prezzo a cui hai comprato o venduto.');$('op-'+id).focus();return}
+	if(!(fee>=0)||fi.validity.badInput){msg(id+': scrivi le commissioni in euro, oppure 0 se non ne paghi.');fi.focus();return}
+	const held=+(st.pos[id]||{}).qty||0,amt=q*pr;
+	if(side==='sell'&&q>held){msg(id+': possiedi solo '+held+' quote, non puoi venderne '+q+'.');return}
+	if(side==='buy'&&amt+fee>(+st.cash||0)+0.005){msg(id+': i soldi sul conto non bastano ('+eur(+st.cash||0)+' disponibili, servono '+eur(amt+fee)+(fee?' commissioni comprese':'')+'). Fai prima le vendite o riduci le quote.');return}
+	const snap=JSON.stringify(st);
+	btn.disabled=true;btn.textContent='Registro…';
+	const pos=st.pos[id]=st.pos[id]||{qty:0};
+	if(side==='buy'){const a=avgAfterBuy(held,+pos.avg,q,pr,fee);if(a)pos.avg=a;else delete pos.avg}else if(q===held)delete pos.avg;
+	pos.qty=held+(side==='buy'?q:-q);st.cash=r2((+st.cash||0)+(side==='buy'?-amt:amt)-fee);
+	pos.price=pr;pos.pdate=today();
+	st.trades.push({date:today(),id,side,qty:q,price:pr,fee});st.fee=fee;
+	try{const qt=await fetchQuote(u);pos.price=qt.price;pos.pdate=qt.date}catch(e){}
+	delete draft[id];recordHist();save();render();
+	const o=orderList(),left=o?o.list.filter(x=>x.act).length:0;
+	msg((side==='buy'?'Acquisto':'Vendita')+' registrato: '+q+' '+id+' a '+n2(pr)+' €'+(fee?', commissioni '+n2(fee)+' €':'')+'.'+(left?' Passa alla prossima operazione.':' Tutte le operazioni sono fatte.'),true,snap);
+}
+function cashOp(sign){
+	const v=r2(+$('cashAmt').value);
+	if(!(v>0)){msg('Scrivi quanti euro vuoi aggiungere o togliere, per esempio 1000.');$('cashAmt').focus();return}
+	const {tot}=holdings();
+	if(sign<0&&v>tot+0.005){msg('Non puoi togliere '+eur(v)+': il portafoglio vale '+eur(tot)+'.');return}
+	const snap=JSON.stringify(st);
+	st.cash=r2((+st.cash||0)+sign*v);st.flows.push({date:today(),amount:sign*v});
+	recordHist();save();$('cashAmt').value='';render();
+	const o=orderList(),n=o?o.list.filter(x=>x.act).length:0;
+	let t;
+	if(sign>0)t='Aggiunti '+eur(v)+'. Versali sul conto'+(n?' e poi fai le operazioni qui sotto per investirli.':'.');
+	else if(st.cash<0)t='Per togliere '+eur(v)+' bisogna prima vendere: fai le operazioni qui sotto, poi preleva i soldi dal conto.';
+	else t='Tolti '+eur(v)+'. Ricordati di prelevarli dal conto.';
+	msg(t,true,snap);
+}
+
+/* ---------- interfaccia ---------- */
+function msg(text,ok,snap){
+	undoSnap=snap||null;
+	$('msg').innerHTML=`<div class="msg ${ok?'ok':'err'}"><span></span>${snap?'<button id="undoBtn" class="ghost sm">Annulla</button>':''}</div>`;
+	$('msg').querySelector('span').textContent=text;
+}
+function clearMsg(){$('msg').innerHTML='';undoSnap=null}
+function optMsg(text,ok){$('optMsg').innerHTML=`<div class="msg ${ok?'ok':'err'}"><span></span></div>`;$('optMsg').querySelector('span').textContent=text}
+function refreshedLabel(){
+	if(!st||!st.lastRefresh)return 'Prezzi non ancora scaricati';
+	const d=new Date(st.lastRefresh),now=new Date();
+	const hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+	return d.toDateString()===now.toDateString()?'Prezzi aggiornati oggi alle '+hm:'Prezzi aggiornati il '+d.toLocaleDateString('it-IT')+' alle '+hm;
+}
+/* tachimetro del rischio: lancetta a sinistra = prudente, a destra = audace */
+function gauge(n){
+	const a=Math.PI*(1-(0.06+0.88*(n-1)/10)),x=32+21*Math.cos(a),y=36-21*Math.sin(a);
+	return `<svg viewBox="1.5 5.5 61 36" aria-hidden="true"><defs><linearGradient id="gg"><stop offset="0" stop-color="#2bd576"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff4d5e"/></linearGradient></defs><path d="M6 36A26 26 0 0 1 58 36" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round"/><path d="M32 36L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="36" r="5.5" fill="#fff"/></svg>`;
+}
+function render(){
+	$('topBtns').innerHTML=st?`<button id="refreshBtn" class="go"${busy?' disabled':''}>${busy?'AGGIORNO…':'AGGIORNA'}</button>`:'';
+	document.body.classList.toggle('welcome',!st);
+	$('startView').hidden=!!st;$('dash').hidden=!st;
+	const sb=$('startBtn');sb.disabled=busy;sb.textContent=busy?'ATTENDI…':'START';
+	const lv=st?riskOf(st.set):null,le=$('lvl');le.hidden=!lv;
+	if(lv){le.innerHTML=gauge(lv)+lv;le.setAttribute('role','img');le.setAttribute('aria-label','Livello di rischio '+lv+' su 11');le.style.color=levelColor(lv);le.title='Livello di rischio del tuo portafoglio: '+lv+' su 11'}
+	if(!st){renderStartRisk();return}
+	renderValue();renderTrend();renderMain();renderRisk();
+	if($('opts').open)renderOpts();
+}
+/* rendimento "time-weighted": neutralizza aggiunte e prelievi (ogni versamento e' contato da quando entra) */
+function twr(){
+	const {tot}=holdings();const P=st.hist.map(d=>({v:+d.value,inv:isFinite(d.inv)&&d.inv!==null?+d.inv:st.capital}));
+	const now={v:tot,inv:invested()};const L=P[P.length-1];
+	if(!L||Math.abs(L.v-now.v)>0.005||Math.abs(L.inv-now.inv)>0.005)P.push(now);
+	let f=1;for(let i=1;i<P.length;i++){const a=P[i-1].v,F=P[i].inv-P[i-1].inv;if(a>0.005)f*=(P[i].v-F)/a}
+	return f-1;
+}
+function gainTxt(){let g=holdings().tot-invested(),r=twr();if(Math.abs(g)<0.5)g=0;if(Math.abs(r)<0.0005)r=0;return {g,r,txt:(g>=0?'+':'−')+eur(Math.abs(g)),ptxt:(r>=0?'+':'−')+pct(Math.abs(r))}}
+function renderValue(){
+	const {tot}=holdings(),inv=invested(),G=gainTxt(),g=G.g;
+	$('vVal').textContent=eur(tot);
+	$('vGain').innerHTML=`<strong style="color:${g>=0?'var(--grn)':'var(--red)'}">${G.txt}</strong> <strong style="color:${G.r>=0?'var(--grn)':'var(--red)'}">(${G.ptxt})</strong> <span class="mute">rispetto ai soldi versati (${eur(inv)})</span>`;
+	$('vUpd').textContent=refreshedLabel();
+	drawSpark();
+	const {h}=holdings(),held=UNIVERSE.filter(u=>(+(st.pos[u.id]||{}).qty||0)>0),cash=+st.cash||0;
+	$('vPos').innerHTML='<div class="scroll"><table class="ptbl"><thead><tr><th>I tuoi titoli</th><th class="num">Quote</th><th class="num hide-s">Prezzo medio</th><th class="num hide-s">Prezzo oggi</th><th class="num">Valore</th><th class="num">Guadagno</th><th class="num hide-s">Peso</th></tr></thead><tbody>'
+		+(held.length?held.map(u=>{const p=st.pos[u.id],av=+p.avg>0?+p.avg:null;let g=av?h[u.id]-(+p.qty)*av:0,r=av?(+p.price)/av-1:0;if(Math.abs(g)<0.5)g=0;if(Math.abs(r)<0.0005)r=0;const sg=v=>v<0?'−':'+',col=(g||r)<0?'var(--red)':'var(--grn)';
+			return `<tr><td><span class="tick">${u.id}</span><div class="small mute hide-s">${esc(u.name)}</div><div class="small mute only-s">medio ${av?n2(av)+' €':'–'}<br>oggi ${n2(+p.price)} €</div></td><td class="num">${+p.qty}</td><td class="num hide-s">${av?n2(av)+' €':'–'}</td><td class="num hide-s">${n2(+p.price)} €</td><td class="num">${eur(h[u.id])}</td><td class="num">${av?`<span style="color:${col}">${g<0?"−":""}${eur(Math.abs(g))}</span><div class="small mute">${sg(r)}${pct(Math.abs(r))}</div>`:'–'}</td><td class="num hide-s">${tot?pct(h[u.id]/tot,0):'–'}</td></tr>`}).join(''):'<tr><td colspan="7" class="mute">Nessun titolo ancora: per ora è tutto in liquidità.</td></tr>')
+		+`<tr class="cash"><td>Liquidità sul conto</td><td></td><td class="hide-s"></td><td class="hide-s"></td><td class="num">${eur(cash)}</td><td></td><td class="num hide-s">${tot?pct(cash/tot,0):'–'}</td></tr></tbody></table></div>`;
+}
+function renderTrend(){
+	const vt=st.sig&&st.sig.data.VT;
+	$('tChip').innerHTML=vt?`<span class="chip ${vt.trend?'up':'down'}">${vt.trend?'IN SALITA':'IN DISCESA'}</span>`:'';
+	if(!vt){$('tCap').textContent='Premi AGGIORNA per scaricare i dati.';drawTrend();return}
+	const tg=plan()||{E:0,extra:0,P:pfOf(st.set.pf)};
+	let t;
+	if(tg.P.id==='app'){t=vt.trend?'La borsa è sopra la sua media: il programma resta investito.':'La borsa è sotto la sua media: il programma riduce le azioni e protegge i soldi.';t+=' Esposizione azioni '+xx(tg.E)+'.'}
+	else{t=(vt.trend?'La borsa mondiale è sopra la sua media.':'La borsa mondiale è sotto la sua media.')+' Portafoglio scelto: '+tg.P.name+', quota in azioni '+Math.round(tg.E*100)+'%.'}
+	if(tg.extra>0)t+=' La borsa è scesa molto: il programma compra un po\' di più (+'+Math.round(tg.extra*100)+'% in VWCE).';
+	$('tCap').textContent=t;drawTrend();
+}
+function riskOf(s){const i=PF.findIndex(p=>p.id===s.pf);return i<0?null:i+1}
+let riskSel=null;
+// colore del livello: dal verde (1) al giallo al rosso (11), come la barra dello slider
+function levelColor(n){
+	const t=(n-1)/10,G=[43,213,118],Y=[255,210,63],R=[255,77,94];
+	const [a,b,f]=t<=.55?[G,Y,t/.55]:[Y,R,(t-.55)/.45];
+	return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',')+')';
+}
+let startSel=3;
+function renderStartRisk(){
+	const L=PF[startSel-1],inv=Math.max(0,+$('initCap').value||0);
+	const pc=v=>(v>0?'+':'')+v.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1}).replace('-','−')+'%';
+	$('kNum').style.color=$('kName').style.color=levelColor(startSel);$('kSlider').value=startSel;$('kNum').textContent=startSel;$('kName').textContent=L.name;$('kDesc').textContent=L.desc;
+	$('kRet').innerHTML='+'+eur(inv*L.cagr/100)+' <small>('+pc(L.cagr)+')</small>';
+	$('kDd').innerHTML='−'+eur(-inv*L.mdd/100)+' <small>('+pc(L.mdd)+')</small>';
+	$('kFin').textContent=eur(inv*L.x);
+	$('kExp').innerHTML=L.mix.map(([w,c])=>'<li><span class="pc">'+Math.round(w*100)+'%</span> <b>'+esc(COMP[c].name)+'</b>: '+esc(COMP[c].desc)+' <span class="small mute">('+esc(COMP[c].ref)+')</span></li>').join('')+'<li class="mute" style="list-style:none;margin-left:-20px">Tutti gli ETF si comprano in Italia; il programma ti dice ogni volta quali comprare o vendere e in che quantità.</li>';
+	drawMini();
+}
+function renderRisk(){
+	const cur=riskOf(st.set);
+	if(riskSel===null)riskSel=cur||3;
+	const L=PF[riskSel-1],inv=invested()>0?invested():st.capital;
+	$('rComp').innerHTML=Object.values(COMP).map(c=>'<b>'+esc(c.name)+'</b>: '+esc(c.desc)+'.').join(' ');
+	$('rNum').style.color=$('rName').style.color=levelColor(riskSel);
+	$('rSlider').value=riskSel;$('rNum').textContent=riskSel;$('rName').textContent=L.name;$('rRef').textContent=L.ref;$('rDesc').textContent=L.desc;
+	$('rNow').textContent=cur?'Il tuo portafoglio oggi: livello '+cur:'Il tuo portafoglio oggi: '+APP.name;$('rNow').style.color=cur?levelColor(cur):'';$('rNow').style.fontWeight=cur?'600':'';
+	const pc=v=>(v>0?'+':'')+v.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1}).replace('-','−')+'%';
+	$('rRet').innerHTML='+'+eur(inv*L.cagr/100)+' <small>('+pc(L.cagr)+')</small>';
+	$('rRetE').textContent='in media all\'anno su '+eur(inv)+' investiti';
+	$('rDd').innerHTML='−'+eur(-inv*L.mdd/100)+' <small>('+pc(L.mdd)+')</small>';
+	$('rDdE').textContent='il calo più grande dal punto più alto al più basso: entrando nel momento peggiore, '+eur(inv)+' sarebbero scesi a '+eur(inv*(1+L.mdd/100));
+	$('rFin').textContent=eur(inv*L.x);
+	$('rFinE').textContent='partendo da '+eur(inv)+' · anno solare peggiore (gennaio-dicembre): '+L.worst.toLocaleString('it-IT',{minimumFractionDigits:1}).replace('-','−')+'%';
+	$('rApplyRow').innerHTML=riskSel===cur?'<span class="mute">È il livello che stai usando.</span>':`<button id="rApply" class="go">USA IL LIVELLO ${riskSel}</button>${cur?'<button id="rBack" class="ghost">Torna al tuo livello</button>':''}`;
+	drawMini();
+}
+/* grafico piccolo: livello scelto, S&P 500 e sole obbligazioni (Treasury 7-10 anni, IEF) negli ultimi 20 anni, stessa partenza (dati: ricerca/livelli.mjs) */
+const MINI={"from":"2006-12-29","to":"2026-12-15","spy":[1000,1015,995,1007,1051,1087,1071,1037,1051,1091,1106,1063,1051,988,962,954,999,1014,930,921,935,847,707,658,665,610,544,590,648,686,686,737,764,791,776,824,840,809,834,885,899,828,785,838,801,872,906,906,966,989,1023,1023,1053,1041,1023,1003,948,882,978,974,984,1030,1075,1109,1102,1036,1078,1091,1118,1146,1125,1132,1142,1200,1216,1262,1286,1316,1299,1366,1325,1367,1430,1473,1511,1458,1524,1536,1547,1583,1616,1594,1657,1634,1673,1719,1714,1663,1757,1729,1746,1769,1733,1772,1664,1621,1759,1766,1735,1649,1648,1758,1765,1795,1802,1867,1870,1870,1837,1905,1944,1978,2056,2059,2079,2108,2122,2165,2172,2216,2268,2337,2365,2499,2408,2342,2354,2411,2425,2515,2595,2611,2430,2475,2257,2438,2517,2563,2667,2497,2671,2711,2666,2718,2778,2878,2962,2961,2727,2386,2689,2817,2867,3036,3248,3126,3048,3380,3505,3469,3566,3728,3925,3951,4039,4138,4261,4063,4348,4313,4512,4274,4148,4304,3926,3935,3611,3943,3782,3432,3711,3918,3692,3924,3826,3967,4031,4049,4312,4453,4381,4173,4082,4455,4658,4733,4980,5142,4935,5185,5368,5433,5560,5676,5626,5961,5818,5974,5898,5570,5521,5868,6170,6312,6441,6671,6830,6843,6849,6950,6889,6549,7237,7618,7540,7542,7745,7719,7649,7418,7005],"bond":[1000,996,1016,1015,1021,1007,1002,1025,1048,1049,1060,1103,1104,1141,1155,1170,1142,1122,1135,1143,1160,1159,1149,1238,1302,1251,1242,1283,1248,1222,1215,1225,1234,1248,1247,1272,1216,1245,1249,1235,1256,1293,1332,1344,1389,1389,1389,1377,1330,1329,1326,1324,1349,1383,1376,1419,1485,1518,1499,1508,1538,1551,1534,1509,1547,1592,1585,1607,1605,1600,1593,1609,1594,1573,1591,1596,1620,1570,1530,1524,1503,1530,1542,1529,1497,1543,1548,1540,1551,1580,1576,1573,1602,1585,1610,1630,1633,1703,1661,1675,1664,1657,1630,1655,1656,1683,1672,1665,1657,1712,1738,1737,1734,1732,1786,1790,1772,1776,1750,1676,1674,1677,1690,1691,1710,1724,1715,1722,1747,1721,1718,1713,1717,1680,1664,1683,1662,1678,1681,1673,1690,1669,1664,1686,1734,1745,1736,1782,1772,1827,1849,1849,1923,1900,1903,1890,1873,1938,1995,2069,2075,2082,2083,2100,2080,2087,2058,2065,2060,2038,1989,1942,1961,1970,1990,2030,2021,1989,1980,2002,1992,1949,1944,1865,1786,1797,1781,1834,1763,1680,1655,1715,1690,1750,1693,1756,1770,1745,1723,1712,1699,1646,1614,1688,1751,1753,1716,1729,1675,1705,1725,1775,1799,1824,1762,1780,1740,1751,1800,1806,1825,1803,1831,1821,1851,1863,1876,1894,1880,1876,1922,1877,1875,1874,1879,1853,1855,1793,1848,1852,1869],"lv":[[1000,1006,1013,1018,1041,1043,1034,1035,1042,1098,1141,1134,1153,1174,1208,1196,1193,1204,1215,1195,1167,1146,1122,1150,1175,1166,1160,1170,1159,1181,1166,1208,1220,1253,1265,1336,1307,1270,1288,1311,1340,1292,1306,1298,1323,1341,1375,1367,1420,1416,1463,1468,1530,1514,1485,1522,1542,1481,1503,1512,1485,1512,1510,1505,1506,1442,1454,1466,1483,1508,1485,1495,1493,1515,1489,1505,1524,1504,1480,1513,1503,1527,1550,1553,1561,1546,1582,1572,1586,1598,1618,1582,1605,1580,1592,1607,1611,1629,1615,1608,1615,1617,1592,1602,1566,1568,1576,1568,1560,1566,1583,1587,1604,1591,1641,1645,1634,1650,1619,1583,1604,1623,1644,1644,1650,1665,1660,1677,1700,1699,1719,1735,1760,1811,1765,1766,1775,1784,1779,1783,1791,1795,1753,1760,1747,1771,1770,1785,1803,1787,1830,1831,1874,1871,1900,1903,1931,1934,1895,1903,1950,1965,1986,2063,2097,2046,2013,2037,2091,2076,2110,2128,2194,2231,2220,2247,2260,2229,2296,2248,2291,2256,2268,2303,2254,2252,2212,2221,2203,2152,2157,2191,2161,2238,2172,2248,2274,2249,2280,2312,2280,2215,2207,2241,2289,2288,2316,2390,2357,2414,2432,2482,2530,2584,2560,2583,2532,2587,2613,2641,2657,2679,2733,2742,2806,2920,2977,3025,3046,3198,3308,3207,3277,3290,3157,3201,3283,3258,3271,3165,3137],[1000,1003,989,1006,1036,1063,1062,1065,1078,1172,1268,1212,1223,1255,1285,1288,1270,1298,1307,1299,1290,1274,1281,1296,1335,1325,1290,1293,1384,1504,1478,1588,1583,1632,1614,1725,1735,1714,1729,1816,1831,1713,1748,1747,1732,1738,1792,1757,1766,1787,1814,1816,1879,1842,1807,1805,1851,1826,1821,1821,1821,1848,1896,1863,1852,1828,1829,1843,1850,1889,1868,1901,1942,1955,1934,1979,2009,1969,1960,1982,1971,1993,2039,2076,2111,2111,2143,2145,2162,2197,2230,2184,2216,2113,2136,2172,2173,2222,2185,2181,2180,2136,2121,2128,2100,2120,2109,2108,2089,2094,2112,2107,2123,2074,2135,2144,2147,2189,2159,2133,2153,2164,2173,2173,2191,2240,2237,2314,2355,2355,2389,2394,2424,2563,2528,2531,2540,2546,2544,2544,2587,2576,2546,2550,2571,2587,2563,2594,2663,2556,2592,2609,2681,2673,2699,2714,2774,2675,2652,2712,2733,2772,2784,2910,2979,2881,2876,2888,2997,3037,3082,3101,3148,3182,3205,3255,3258,3215,3257,3205,3227,3148,3151,3163,3138,3151,3120,3120,3055,3017,3020,3031,2980,3034,2942,3009,3070,3025,3061,3083,3069,3031,3029,3045,3138,3161,3149,3251,3163,3209,3273,3323,3390,3434,3361,3376,3297,3333,3321,3342,3368,3358,3428,3443,3517,3709,3812,3809,3863,4061,4252,4002,4047,4195,4111,4020,4066,4056,4084,4012,3993],[1000,1002,978,999,1033,1072,1074,1079,1097,1208,1329,1248,1254,1291,1315,1325,1299,1333,1337,1338,1344,1333,1344,1358,1412,1394,1338,1342,1493,1676,1643,1794,1778,1837,1795,1928,1963,1964,1975,2105,2110,1956,2006,2012,1969,1970,2030,1979,1948,1980,1992,1992,2051,2007,1969,1942,2012,2021,2003,1998,2015,2050,2131,2076,2061,2078,2072,2090,2091,2138,2119,2167,2236,2238,2224,2290,2322,2262,2255,2270,2263,2275,2336,2392,2441,2464,2494,2506,2525,2574,2620,2573,2615,2450,2480,2532,2534,2617,2561,2558,2547,2466,2458,2461,2445,2476,2459,2457,2430,2438,2467,2461,2475,2399,2471,2490,2503,2558,2528,2507,2520,2527,2531,2529,2559,2633,2632,2754,2811,2808,2849,2843,2876,3074,3052,3057,3059,3065,3064,3060,3132,3103,3087,3092,3148,3165,3123,3171,3277,3104,3142,3172,3278,3261,3281,3305,3386,3218,3218,3315,3329,3390,3395,3568,3658,3526,3544,3549,3701,3781,3808,3818,3844,3877,3930,4005,4000,3940,3955,3917,3916,3794,3787,3768,3744,3763,3733,3737,3623,3579,3578,3593,3527,3569,3456,3521,3605,3547,3582,3592,3591,3568,3572,3597,3734,3774,3726,3848,3715,3751,3855,3907,3989,4026,3917,3928,3826,3850,3815,3827,3862,3829,3911,3928,4007,4259,4394,4353,4427,4644,4889,4515,4540,4787,4746,4539,4564,4546,4578,4538,4529],[1000,1010,995,1007,1048,1078,1065,1051,1063,1138,1199,1136,1134,1155,1172,1170,1161,1152,1156,1151,1144,1136,1116,1137,1171,1155,1132,1141,1180,1239,1224,1325,1352,1406,1385,1493,1499,1462,1496,1582,1612,1493,1484,1485,1459,1492,1546,1531,1591,1611,1662,1664,1732,1706,1669,1663,1640,1624,1614,1586,1548,1611,1666,1674,1668,1603,1641,1662,1693,1737,1705,1694,1716,1766,1764,1823,1853,1843,1808,1876,1844,1882,1953,1993,2031,2003,2077,2085,2105,2149,2197,2154,2225,2143,2137,2191,2196,2208,2242,2218,2225,2215,2175,2202,2117,2125,2134,2090,2032,2043,2069,2093,2111,2098,2153,2207,2204,2223,2176,2185,2217,2253,2314,2313,2340,2387,2391,2461,2498,2517,2566,2613,2653,2812,2725,2692,2697,2737,2739,2788,2858,2854,2695,2682,2638,2666,2661,2710,2802,2658,2733,2764,2806,2820,2870,2929,3008,2975,2849,2876,2926,2956,3000,3196,3348,3213,3157,3349,3494,3482,3536,3621,3769,3820,3875,3973,4039,3891,4077,4030,4151,3943,3902,3934,3805,3804,3759,3782,3716,3645,3649,3709,3602,3714,3576,3694,3764,3730,3877,3957,3897,3734,3653,3800,3977,4014,4112,4275,4106,4260,4389,4473,4585,4689,4605,4764,4616,4729,4705,4600,4636,4618,4807,4869,4991,5271,5428,5447,5482,5705,5853,5450,5663,5926,5785,5704,5857,5786,5769,5436,5421],[1000,1011,986,1003,1051,1091,1078,1057,1067,1155,1226,1140,1132,1152,1171,1173,1163,1152,1158,1153,1148,1139,1143,1152,1175,1170,1149,1151,1204,1272,1255,1381,1410,1471,1441,1566,1591,1540,1579,1696,1722,1554,1538,1537,1490,1521,1590,1569,1644,1681,1737,1738,1811,1773,1730,1706,1653,1637,1607,1565,1524,1586,1659,1673,1658,1578,1620,1640,1671,1722,1688,1672,1705,1770,1770,1842,1884,1887,1863,1941,1895,1949,2037,2101,2160,2109,2194,2206,2227,2284,2338,2284,2366,2271,2257,2323,2321,2309,2368,2339,2354,2341,2298,2337,2223,2237,2231,2185,2109,2112,2124,2146,2161,2151,2196,2254,2258,2285,2238,2274,2319,2354,2421,2421,2449,2508,2514,2604,2638,2673,2739,2797,2842,3056,2953,2902,2915,2965,2972,3043,3138,3140,2929,2899,2829,2843,2832,2887,3013,2803,2870,2909,2924,2955,3014,3095,3199,3119,2944,2990,3006,3032,3078,3291,3494,3327,3266,3511,3686,3691,3797,3924,4100,4146,4227,4337,4424,4248,4481,4407,4562,4301,4240,4292,4179,4193,4166,4168,4114,4083,4090,4105,3966,4063,3907,4020,4110,4074,4275,4381,4312,4135,4017,4155,4359,4418,4551,4741,4523,4709,4876,4953,5087,5196,5083,5294,5119,5242,5178,5014,5046,5008,5242,5329,5470,5793,5982,5979,6031,6288,6439,5963,6231,6593,6446,6344,6499,6466,6447,6001,5985],[1000,1007,980,996,1041,1081,1073,1056,1074,1160,1245,1169,1158,1179,1185,1200,1177,1178,1171,1173,1191,1192,1188,1235,1308,1254,1208,1223,1357,1494,1475,1630,1653,1722,1667,1796,1829,1804,1843,1987,2006,1847,1857,1870,1824,1849,1903,1867,1894,1940,1978,1976,2040,2009,1965,1927,1941,1994,1968,1936,1936,2003,2100,2087,2077,2054,2085,2120,2140,2189,2159,2168,2220,2257,2273,2364,2418,2386,2358,2432,2383,2432,2546,2628,2697,2677,2758,2785,2813,2894,2957,2914,3019,2857,2874,2967,2980,3047,3068,3045,3035,2983,2943,2984,2866,2905,2899,2857,2774,2779,2819,2846,2854,2820,2893,2973,2985,3020,2959,3023,3063,3100,3174,3173,3220,3313,3328,3468,3526,3549,3625,3678,3728,4009,3913,3864,3869,3930,3944,3995,4134,4100,3896,3892,3795,3809,3774,3882,4028,3776,3862,3919,4029,4035,4079,4174,4294,4159,4027,4112,4150,4199,4239,4524,4713,4522,4472,4782,5000,5034,5109,5243,5417,5456,5599,5764,5839,5617,5834,5804,5923,5584,5480,5522,5314,5338,5213,5338,5168,5017,5117,5205,5002,5131,4937,5073,5193,5137,5343,5426,5373,5199,5089,5331,5619,5708,5799,6015,5709,5906,6148,6231,6390,6495,6298,6514,6286,6398,6285,6113,6134,6011,6278,6355,6492,6891,7121,7056,7100,7333,7522,6891,7027,7528,7486,7177,7295,7218,7197,6903,6933],[1000,1011,981,997,1049,1092,1077,1048,1063,1141,1209,1127,1110,1124,1128,1140,1123,1106,1100,1101,1116,1117,1112,1154,1214,1167,1133,1147,1246,1341,1328,1476,1516,1587,1534,1663,1696,1651,1700,1844,1871,1699,1682,1692,1639,1676,1737,1711,1780,1829,1886,1883,1953,1924,1877,1836,1797,1840,1807,1757,1732,1810,1907,1923,1912,1848,1900,1935,1968,2022,1984,1965,2005,2070,2093,2189,2247,2243,2208,2311,2244,2311,2441,2530,2606,2552,2660,2689,2719,2806,2876,2828,2957,2820,2815,2917,2928,2948,3029,2991,2994,2973,2914,2975,2803,2835,2833,2767,2655,2658,2690,2731,2741,2737,2797,2900,2909,2931,2860,2955,3013,3064,3174,3173,3223,3311,3331,3462,3510,3554,3647,3736,3794,4098,3954,3869,3879,3967,3986,4082,4243,4224,3901,3876,3712,3724,3704,3818,3984,3696,3799,3864,3926,3958,4025,4155,4293,4197,3961,4022,4060,4093,4154,4472,4735,4515,4421,4878,5119,5114,5233,5440,5709,5755,5927,6124,6261,5951,6312,6267,6487,6033,5883,5967,5691,5712,5584,5718,5572,5420,5532,5627,5366,5530,5302,5469,5598,5555,5876,6023,5925,5647,5453,5784,6131,6240,6453,6720,6335,6641,6945,7043,7243,7397,7183,7554,7262,7443,7295,6978,6994,6851,7235,7363,7542,8003,8278,8223,8247,8491,8608,7871,8160,8779,8692,8412,8614,8515,8452,7884,7919],[1000,1013,983,997,1054,1098,1079,1042,1055,1129,1185,1099,1078,1089,1091,1101,1088,1060,1055,1055,1067,1069,1063,1103,1155,1112,1086,1099,1176,1247,1237,1380,1429,1501,1450,1579,1611,1554,1610,1752,1784,1605,1572,1581,1525,1568,1632,1612,1705,1756,1823,1821,1894,1866,1817,1775,1703,1740,1702,1643,1603,1688,1784,1816,1805,1718,1781,1815,1856,1912,1870,1835,1868,1948,1975,2074,2133,2146,2106,2227,2149,2227,2365,2459,2540,2464,2588,2618,2649,2740,2813,2763,2906,2787,2765,2875,2883,2872,2991,2945,2955,2954,2884,2956,2750,2777,2778,2697,2567,2569,2596,2645,2655,2671,2722,2839,2845,2859,2783,2897,2965,3025,3158,3158,3208,3294,3317,3441,3481,3540,3644,3757,3819,4138,3960,3851,3864,3968,3992,4117,4293,4283,3881,3842,3635,3646,3635,3753,3931,3621,3735,3804,3835,3883,3963,4117,4265,4196,3889,3936,3972,3995,4067,4404,4713,4476,4355,4903,5159,5127,5274,5531,5864,5914,6104,6323,6504,6133,6596,6539,6834,6296,6114,6228,5903,5922,5794,5933,5807,5657,5776,5874,5574,5761,5511,5697,5831,5798,6202,6396,6265,5910,5655,6048,6437,6559,6862,7166,6725,7111,7459,7569,7797,7988,7764,8255,7916,8150,7976,7543,7556,7398,7871,8040,8249,8750,9057,9013,9019,9267,9320,8511,8921,9625,9501,9253,9521,9406,9308,8517,8556],[1000,1016,984,997,1059,1105,1082,1036,1048,1116,1161,1071,1046,1053,1055,1063,1053,1016,1011,1010,1021,1023,1016,1053,1097,1059,1039,1051,1109,1159,1152,1289,1347,1419,1370,1497,1529,1461,1522,1664,1699,1514,1468,1475,1416,1464,1531,1517,1631,1684,1760,1758,1834,1807,1757,1713,1612,1643,1601,1533,1482,1571,1666,1712,1700,1593,1665,1699,1746,1803,1759,1709,1735,1829,1859,1960,2020,2049,2004,2140,2052,2139,2286,2383,2468,2372,2511,2542,2573,2667,2745,2692,2848,2746,2709,2824,2830,2790,2945,2889,2907,2926,2844,2928,2689,2710,2714,2618,2473,2473,2496,2553,2563,2596,2639,2769,2773,2779,2698,2830,2906,2975,3130,3131,3182,3263,3290,3407,3440,3512,3626,3762,3830,4161,3949,3816,3832,3952,3979,4134,4324,4324,3843,3790,3543,3553,3551,3671,3860,3531,3653,3726,3727,3791,3884,4058,4216,4173,3797,3829,3864,3876,3958,4310,4663,4410,4262,4897,5166,5107,5281,5585,5983,6037,6246,6485,6711,6278,6846,6777,7150,6524,6309,6454,6080,6096,5969,6112,6008,5862,5988,6089,5748,5959,5686,5890,6029,6008,6498,6742,6574,6138,5820,6276,6706,6841,7242,7583,7083,7556,7949,8070,8328,8558,8326,8948,8560,8853,8650,8088,8096,7923,8492,8705,8948,9489,9827,9796,9781,10029,10007,9127,9670,10462,10297,10091,10433,10301,10163,9116,9159],[1000,1018,985,998,1064,1112,1084,1030,1040,1103,1137,1044,1015,1019,1019,1026,1020,973,968,967,976,978,971,1005,1042,1007,995,1006,1046,1076,1071,1203,1268,1340,1293,1419,1449,1373,1438,1578,1616,1427,1369,1374,1314,1366,1435,1426,1558,1613,1697,1695,1774,1747,1696,1651,1522,1548,1503,1428,1367,1459,1552,1610,1598,1474,1553,1587,1639,1697,1650,1588,1609,1713,1745,1847,1908,1950,1903,2051,1955,2050,2203,2304,2392,2278,2430,2462,2493,2590,2670,2616,2783,2698,2646,2767,2769,2701,2890,2825,2850,2888,2795,2891,2619,2636,2642,2533,2373,2373,2391,2455,2465,2515,2549,2691,2692,2691,2606,2753,2838,2915,3090,3091,3143,3221,3250,3359,3385,3471,3594,3752,3824,4168,3922,3764,3783,3919,3948,4132,4335,4346,3787,3721,3436,3445,3452,3573,3771,3426,3556,3632,3604,3682,3786,3980,4147,4130,3686,3704,3737,3740,3829,4193,4586,4319,4146,4860,5139,5054,5253,5604,6064,6122,6347,6607,6879,6383,7057,6976,7428,6712,6464,6640,6218,6231,6106,6251,6172,6030,6163,6266,5884,6118,5825,6045,6188,6178,6757,7053,6846,6327,5944,6462,6932,7080,7583,7961,7402,7965,8405,8538,8826,9096,8857,9623,9181,9538,9305,8600,8603,8415,9086,9349,9625,10204,10575,10559,10520,10764,10655,9705,10393,11276,11064,10911,11335,11185,11000,9670,9716],[1000,1020,986,998,1069,1119,1086,1024,1031,1090,1114,1017,985,986,985,990,986,931,927,925,932,935,927,959,990,958,951,962,985,998,996,1122,1192,1264,1219,1343,1373,1289,1357,1495,1536,1343,1275,1279,1218,1273,1343,1338,1487,1542,1634,1631,1713,1687,1634,1589,1435,1456,1409,1327,1257,1352,1443,1511,1499,1361,1445,1478,1535,1593,1544,1472,1487,1600,1634,1736,1797,1851,1801,1960,1856,1959,2117,2220,2311,2180,2344,2376,2408,2507,2589,2533,2711,2642,2576,2701,2700,2606,2825,2752,2784,2840,2737,2843,2541,2553,2562,2441,2268,2267,2281,2350,2361,2426,2452,2603,2603,2594,2506,2666,2759,2843,3037,3039,3090,3164,3196,3298,3317,3414,3546,3725,3801,4155,3876,3694,3716,3865,3898,4109,4324,4344,3712,3634,3314,3322,3337,3459,3665,3305,3442,3521,3466,3556,3670,3882,4056,4064,3555,3559,3591,3586,3679,4052,4479,4200,4005,4789,5076,4965,5187,5581,6101,6162,6402,6680,6997,6440,7220,7125,7657,6851,6570,6778,6308,6318,6195,6343,6290,6154,6292,6396,5976,6232,5919,6153,6298,6301,6967,7316,7070,6466,6018,6597,7105,7265,7872,8287,7669,8324,8810,8954,9271,9583,9340,10255,9760,10184,9919,9062,9059,8856,9632,9947,10258,10872,11275,11276,11209,11446,11240,10223,11065,12039,11777,11685,12197,12029,11793,10154,10203]]};
+function drawMini(){ // p = prefisso degli id: 'r' riquadro Rischio, 'k' pagina START
+	const p=st?'r':'k',sel=st?riskSel:startSel,s=$(p+'Mini');if(!sel)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+	const a=MINI.lv[sel-1],b=MINI.spy,o=MINI.bond,n=b.length,col=levelColor(sel),top=Math.max(...a,...b,...o)*1.04,m={l:4,r:8,t:6,b:18};
+	const x=i=>m.l+(W-m.l-m.r)*i/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-v/top),path=d=>d.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+	const y0=+MINI.from.slice(0,4)+1;let g='';
+	for(let k=0;k<=4;k++){const i=k*60;g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H-m.b}" stroke="#1c2638"/><text x="${x(i)}" y="${H-4}" text-anchor="${k===0?'start':k===4?'end':'middle'}">${k===4?MINI.to.slice(0,4):y0+k*5}</text>`}
+	g+=`<path d="${path(a)} L${x(n-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="${col}" fill-opacity=".12"/><path d="${path(o)}" fill="none" stroke="#4da3ff" stroke-width="1.6"/><circle cx="${x(n-1)}" cy="${y(o[n-1])}" r="2.5" fill="#4da3ff"/><path d="${path(b)}" fill="none" stroke="#aeb9ca" stroke-width="1.6"/><path d="${path(a)}" fill="none" stroke="${col}" stroke-width="2.4"/><circle cx="${x(n-1)}" cy="${y(b[n-1])}" r="2.5" fill="#aeb9ca"/><circle cx="${x(n-1)}" cy="${y(a[n-1])}" r="3.5" fill="${col}"/>`;
+	s.innerHTML=g;s.setAttribute('aria-label','Andamento simulato del livello '+sel+', dell\'S&P 500 e delle obbligazioni a medio termine negli ultimi 20 anni');
+	$(p+'MiniC').style.background=col;$(p+'MiniL').textContent='Portafoglio livello '+sel;
+}
+$('riskCard').addEventListener('toggle',()=>{if($('riskCard').open)drawMini()});
+/* ingrandimento del grafico: stesse linee, con gli importi in euro */
+function drawZoom(){
+	if(!$('zoom').open)return;
+	const s=$('zSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+	const sel=st?riskSel:startSel,cap=st?(invested()>0?invested():st.capital):(+$('initCap').value>0?+$('initCap').value:10000);
+	const L=[['Obbligazioni medio termine',MINI.bond,'#4da3ff',2],['S&P 500',MINI.spy,'#aeb9ca',2],['Portafoglio livello '+sel,MINI.lv[sel-1],levelColor(sel),3]];
+	const n=MINI.spy.length,top=Math.max(...L.map(l=>Math.max(...l[1])))*cap/1000*1.03;
+	const raw=top/5,p10=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*p10).find(v=>v>=raw);
+	const m={l:12+eur(Math.floor(top/step)*step).length*7.6,r:10,t:12,b:26};
+	const x=i=>m.l+(W-m.l-m.r)*i/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-v/top),path=d=>d.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v*cap/1000).toFixed(1)).join('');
+	let g='';
+	for(let v=0;v<=top;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2638"/><text x="${m.l-8}" y="${y(v)}" text-anchor="end" dominant-baseline="middle">${eur(v)}</text>`;
+	const y0=+MINI.from.slice(0,4)+1,ys=W<600?5:2;
+	for(let k=0;k<20;k+=ys)g+=`<line x1="${x(k*12)}" x2="${x(k*12)}" y1="${m.t}" y2="${H-m.b}" stroke="#1c2638"/><text x="${x(k*12)}" y="${H-6}" text-anchor="middle">${y0+k}</text>`;
+	g+=`<path d="${path(L[2][1])} L${x(n-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="${L[2][2]}" fill-opacity=".1"/>`;
+	for(const [,d,c,w] of L)g+=`<path d="${path(d)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/><circle cx="${x(n-1)}" cy="${y(d[n-1]*cap/1000)}" r="${w+1.5}" fill="${c}"/>`;
+	s.innerHTML=g;
+	$('zTitle').textContent='Livello '+sel+': gli ultimi 20 anni';$('zTitle').style.color=levelColor(sel);
+	$('zSub').textContent='Quanto sarebbero diventati '+eur(cap)+' investiti a fine '+MINI.from.slice(0,4)+'.';
+	s.setAttribute('aria-label',$('zSub').textContent);
+	$('zLeg').innerHTML=L.slice().reverse().map(([t,d,c])=>`<span><i style="background:${c}"></i>${esc(t)}: <b>${eur(d[n-1]*cap/1000)}</b></span>`).join('');
+	$('zNote').textContent='Simulazione, tasse e cambio euro/dollaro esclusi. Il riquadro "Dopo 21 anni" parte un anno prima, per questo il suo importo è diverso. I risultati passati non garantiscono quelli futuri.';
+}
+function openZoom(){$('zoom').showModal();drawZoom()}
+document.querySelectorAll('.rmini').forEach(b=>{b.addEventListener('click',openZoom);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZoom()}})});
+$('zClose').addEventListener('click',()=>$('zoom').close());
+$('zoom').addEventListener('click',e=>{if(e.target===$('zoom')){const r=$('zoom').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('zoom').close()}});
+new ResizeObserver(()=>requestAnimationFrame(drawZoom)).observe($('zSvg'));
+function applyRisk(n){
+	const P=PF[n-1];const snap=JSON.stringify(st);
+	st.set={...st.set,pf:P.id};
+	if(P.mix.some(([,c])=>c!=='pp'&&!(st.sig&&st.sig.pf&&st.sig.pf[c]))){save();render();msg('Livello '+n+' scelto: premi AGGIORNA per scaricare i segnali e vedere le operazioni.',true,snap);window.scrollTo({top:0,behavior:'smooth'});return}
+	recordHist();save();render();
+	const o=orderList(),k=o?o.list.filter(x=>x.act).length:0;
+	msg('Livello di rischio '+n+' scelto ('+P.desc+').'+(k?' Ci sono nuove operazioni da fare qui sotto.':' Per ora non serve nessuna operazione.'),true,snap);
+	window.scrollTo({top:0,behavior:'smooth'});
+}
+let chartOpen=false; // "Andamento del portafoglio": chiuso finche' non lo apri
+function renderMain(){
+	$('todo').hidden=true;$('mSub').hidden=false;$('mainCard').open=true; // con ordini da fare il riquadro e' sempre aperto
+	const o=st.sig?orderList():null;
+	const acts=o?o.list.filter(x=>x.act):[];
+	const cash=+st.cash||0;
+	$('cashNow').textContent=cash<0?'Da ricavare con le vendite: '+eur(-cash):'Liquidità sul conto: '+eur(cash);
+	if(!o){$('mTitle').textContent='Operazioni da fare';$('mSub').textContent='Premi AGGIORNA per sapere cosa fare.';$('mBody').innerHTML='';return}
+	if(acts.length){
+		const ordered=o.sells.filter(x=>x.act).concat(o.buys.filter(x=>x.act));
+		const noPrice=ordered.some(x=>x.qty===null);
+		$('mTitle').textContent='Operazioni da fare';
+		$('mSub').textContent='Falle sul tuo conto in quest\'ordine. Dopo ognuna premi FATTO.';
+		$('mBody').innerHTML=ordered.map((x,i)=>{
+			const id=x.u.id,buy=x.d>0,dq=draft[id]||{};
+			const qv=dq.q!==undefined?dq.q:(x.qty>0?x.qty:''),pv=dq.p!==undefined?dq.p:(x.pr>0?x.pr.toFixed(2):'');
+			const amt=x.qty&&x.pr?x.qty*x.pr:Math.abs(x.d);
+			return `<div class="ord"><div class="n">${i+1}</div><div class="what"><b class="${buy?'buy':'sell'}">${buy?'COMPRA':'VENDI'} ${id}</b><div class="small">circa ${eur(amt)}</div><div class="small mute">${esc(x.u.name)} · ISIN ${x.u.isin} · ${esc(x.u.where)}</div></div>
+			<div><label for="oq-${id}">Quote</label><input id="oq-${id}" type="number" step="1" min="1" data-oq="${id}" value="${esc(qv)}"></div>
+			<div><label for="op-${id}">Prezzo €</label><input id="op-${id}" type="number" step="0.01" min="0" data-op="${id}" value="${esc(pv)}" placeholder="Prezzo"></div>
+			<div><label for="of-${id}">Commissioni €</label><input id="of-${id}" type="number" step="0.01" min="0" data-of="${id}" value="${esc(dq.f!==undefined?dq.f:(+st.fee||0))}" placeholder="0"></div>
+			<button class="${buy?'go':'red'}" data-ex="${id}" data-side="${buy?'buy':'sell'}">FATTO</button></div>`}).join('')
+			+`<p class="note">Se sul conto hai eseguito quote o prezzi diversi, correggili prima di premere FATTO. Nelle commissioni scrivi quanto ti ha addebitato la banca: il programma ricorda l'ultimo importo.${noPrice?' Per alcuni ETF manca il prezzo: scrivilo tu.':''}${cash<0?' Le vendite servono anche a coprire i soldi che vuoi togliere.':''}</p>`;
+		return;
+	}
+	const old=!st.lastRefresh||Date.now()-st.lastRefresh>6*864e5;
+	$('mainCard').open=chartOpen;
+	$('mTitle').textContent='Andamento del portafoglio';
+	$('mSub').hidden=true;$('todo').hidden=false;
+	$('todo').innerHTML=old?'I prezzi sono vecchi: premi <b>AGGIORNA</b>.':`<strong>Non c'è niente da fare.</strong> Torna ${esc(nextFriday())} sera e premi <b>AGGIORNA</b>.`;
+	if(st.hist.length<2){$('mBody').innerHTML='<p class="histnote">Il grafico del portafoglio si costruisce a ogni aggiornamento: dal prossimo venerdì vedrai la linea crescere.</p>';return}
+	$('mBody').innerHTML='<div class="hist"><svg id="hist" role="img" aria-label="Valore del portafoglio nel tempo"></svg></div><div class="leg" style="margin-bottom:10px"><span><i style="background:var(--grn)"></i>Portafoglio in guadagno</span><span><i style="background:var(--red)"></i>Portafoglio in perdita</span><span><i style="background:var(--yel)"></i>Soldi versati</span></div>';
+	drawHist();
+}
+function drawTrend(){
+	const s=$('tSvg');const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+	const ch=st&&st.sig&&st.sig.chart;
+	if(!ch){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Il grafico compare dopo il prossimo aggiornamento.</text>`;return}
+	const up=st.sig.data.VT?st.sig.data.VT.trend:true;
+	const m={l:8,r:8,t:10,b:22},n=ch.p.length;
+	const all=ch.p.concat(ch.m);let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+	const x=i=>m.l+(W-m.l-m.r)*i/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+	const line=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+	// verde dove la borsa è sopra la media a 200 giorni, rosso dove è sotto: la stessa linea è ritagliata sopra e sotto la media
+	const G='#2bd576',Rd='#ff4d5e',col=ch.p[n-1]>=ch.m[n-1]?G:Rd;
+	const ma=ch.m.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' L');
+	const between=line(ch.p)+' L'+ch.m.map((v,i)=>x(n-1-i).toFixed(1)+' '+y(ch.m[n-1-i]).toFixed(1)).join(' L')+'Z';
+	let g=`<defs><clipPath id="tUp"><path d="M${x(0)} 0 L${ma} L${x(n-1)} 0Z"/></clipPath><clipPath id="tDn"><path d="M${x(0)} ${H} L${ma} L${x(n-1)} ${H}Z"/></clipPath></defs>`;
+	g+=`<path d="${between}" fill="${G}" fill-opacity=".18" clip-path="url(#tUp)"/><path d="${between}" fill="${Rd}" fill-opacity=".18" clip-path="url(#tDn)"/>`;
+	g+=`<path d="${line(ch.m)}" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="6 4"/>`;
+	g+=`<path d="${line(ch.p)}" fill="none" stroke="${G}" stroke-width="2.5" clip-path="url(#tUp)"/><path d="${line(ch.p)}" fill="none" stroke="${Rd}" stroke-width="2.5" clip-path="url(#tDn)"/><circle cx="${x(n-1)}" cy="${y(ch.p[n-1])}" r="4" fill="${col}"/>`;
+	g+=`<text x="${m.l}" y="${H-5}">${esc(itDate(ch.d0))}</text><text x="${W-m.r}" y="${H-5}" text-anchor="end">${esc(itDate(ch.d1))}</text>`;
+	s.innerHTML=g;
+}
+// grafico in miniatura del valore del portafoglio, in alto a destra nel riquadro Valore
+function drawSpark(){
+	const s=$('spark');if(!s||!st)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+	const D=st.hist.filter(d=>isFinite(d.value));
+	if(D.length<2){s.innerHTML=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#1c2638" stroke-dasharray="4 4"/><text x="${W}" y="${H/2-8}" text-anchor="end">il grafico parte dal prossimo aggiornamento</text>`;$('sparkLab').textContent='';return}
+	const inv=D.map(d=>isFinite(d.inv)&&d.inv!==null?d.inv:st.capital);
+	const vals=D.map(d=>d.value).concat(inv);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*0.12||hi*0.02;lo-=pad;hi+=pad;
+	const x=i=>2+(W-8)*i/(D.length-1),y=v=>4+(H-8)*(1-(v-lo)/(hi-lo));
+	const last=D[D.length-1],up=last.value>=inv[inv.length-1],col=up?'#2bd576':'#ff4d5e';
+	const path=D.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d.value).toFixed(1)).join('');
+	let g=`<defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+	g+=`<path d="${inv.map((v,i)=>(i?'H'+x(i).toFixed(1)+'V':'M'+x(0)+' ')+y(v).toFixed(1)).join('')}" fill="none" stroke="#ffd23f" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+	g+=`<path d="${path} L${x(D.length-1)} ${H} L${x(0)} ${H}Z" fill="url(#spg)"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.2"/><circle cx="${x(D.length-1)}" cy="${y(last.value)}" r="3.5" fill="${col}"/>`;
+	s.innerHTML=g;
+	$('sparkLab').textContent='dal '+itDate(D[0].date)+' · '+D.length+' aggiornamenti';
+}
+function drawHist(){
+	const s=$('hist');if(!s)return;const W=s.clientWidth,H=s.clientHeight;const D=st.hist;
+	if(!W)return;if(D.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Il grafico si costruisce a ogni aggiornamento.</text>`;return}
+	const inv=D.map(d=>isFinite(d.inv)&&d.inv!==null?d.inv:st.capital);
+	const m={l:72,r:16,t:16,b:28};const vals=D.map(d=>d.value).concat(inv);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*0.1||hi*0.05;lo-=pad;hi+=pad;
+	const x=i=>m.l+(W-m.l-m.r)*i/(D.length-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+	let g='<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".28"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>';
+	for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2638"/><text x="${m.l-8}" y="${y(v)}" text-anchor="end" dominant-baseline="middle">${eur(v)}</text>`}
+	g+=`<path d="${inv.map((v,i)=>(i?'H'+x(i)+'V':'M'+x(0)+' ')+y(v)).join('')}" fill="none" stroke="#ffd23f" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+	let big='';{const G=gainTxt(),c=G.g>=0?'#2bd576':'#ff4d5e',c2=G.r>=0?'#2bd576':'#ff4d5e';
+	const gg=Math.max(0,Math.round((new Date(today()+'T12:00:00')-new Date((st.start||D[0].date)+'T12:00:00'))/864e5)),dtx=gg===1?'1 giorno':gg.toLocaleString('it-IT')+' giorni';
+	const len=(G.txt+G.ptxt+dtx).length+8,fs=Math.max(14,Math.min(H*.13,(W-m.l-m.r)*.92/(len*.6))),cx=(m.l+W-m.r)/2,cy=(m.t+H-m.b)/2+fs*.35;
+	big=`<g class="gbig" text-anchor="middle" style="pointer-events:none"><text x="${cx}" y="${cy}" style="font-size:${fs}px"><tspan>${G.txt}</tspan><tspan> (${G.ptxt})</tspan><tspan> · ${dtx}</tspan></text></g>`}
+	const path=D.map((d,i)=>(i?'L':'M')+x(i)+' '+y(d.value)).join('');
+	{const GR='#2bd576',RD='#ff4d5e',n=D.length,ip=[[x(0),y(inv[0])]];for(let i=1;i<n;i++){ip.push([x(i),y(inv[i-1])],[x(i),y(inv[i])])}
+	const st2=ip.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(''),rev=ip.slice().reverse().map(p=>'L'+p[0]+' '+p[1]).join('');
+	const between=path+rev+'Z',last=D[n-1].value-inv[n-1];
+	g+=`<defs><clipPath id="hUp"><path d="${st2} L${x(n-1)} 0 L${x(0)} 0Z"/></clipPath><clipPath id="hDn"><path d="${st2} L${x(n-1)} ${H} L${x(0)} ${H}Z"/></clipPath></defs>`;
+	g+=`<path d="${between}" fill="${GR}" fill-opacity=".2" clip-path="url(#hUp)"/><path d="${between}" fill="${RD}" fill-opacity=".2" clip-path="url(#hDn)"/>`;
+	g+=`<path d="${path}" fill="none" stroke="${GR}" stroke-width="2.5" clip-path="url(#hUp)"/><path d="${path}" fill="none" stroke="${RD}" stroke-width="2.5" clip-path="url(#hDn)"/><circle cx="${x(n-1)}" cy="${y(D[n-1].value)}" r="4" fill="${last>=0?GR:RD}"/>`}
+	g+=`<text x="${m.l}" y="${H-8}">${esc(itDate(D[0].date))}</text><text x="${W-m.r}" y="${H-8}" text-anchor="end">${esc(itDate(D[D.length-1].date))}</text>`+big;
+	s.innerHTML=g;
+}
+
+/* ---------- opzioni ---------- */
+function renderOpts(){
+	const {h}=holdings();
+	$('fixTbl').tBodies[0].innerHTML=UNIVERSE.map(u=>{const p=st.pos[u.id]||{};return `<tr><td><span class="tick">${u.id}</span><div class="small mute">${esc(u.name)}</div></td><td><input type="number" step="1" min="0" data-fq="${u.id}" value="${esc(p.qty??'')}" aria-label="Quote ${u.id}"></td><td><input type="number" step="any" min="0" data-fa="${u.id}" value="${+p.avg>0?Math.round(p.avg*1e4)/1e4:''}" aria-label="Prezzo medio di carico ${u.id}"></td><td><input type="number" step="0.01" min="0" data-fp="${u.id}" value="${esc(p.price??'')}" aria-label="Prezzo ${u.id}"></td><td class="num">${eur(h[u.id])}</td></tr>`}).join('');
+	$('fixCash').value=st.cash;
+	const log=st.trades.map(t=>({date:t.date,txt:(t.side==='buy'?'Comprate ':'Vendute ')+t.qty+' '+t.id+' a '+n2(t.price)+' €'+(+t.fee?' (commissioni '+n2(+t.fee)+' €)':''),amt:t.qty*t.price*(t.side==='buy'?-1:1)-(+t.fee||0)}))
+		.concat(st.flows.map(f=>({date:f.date,txt:f.amount>0?'Soldi aggiunti':'Soldi tolti',amt:f.amount})));
+	log.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+	$('logTbl').tBodies[0].innerHTML=log.length?log.slice(0,60).map(l=>`<tr><td>${esc(itDate(l.date))}</td><td>${esc(l.txt)}</td><td class="num" style="color:${l.amt>=0?'var(--grn)':'var(--red)'}">${l.amt>=0?'+':'−'}${eur(Math.abs(l.amt))}</td></tr>`).join(''):'<tr><td colspan="3" class="mute">Nessuna operazione registrata.</td></tr>';
+	$('sigTbl').tBodies[0].innerHTML=st.sig?Object.entries(st.sig.data).map(([k,v])=>`<tr><td class="tick">${esc(k)}</td><td class="hide-s">${esc(PROXIES[k])}</td><td class="num">${n2(v.price)}</td><td class="num">${n2(v.sma)}</td><td class="num" style="color:${v.dist>=0?'var(--grn)':'var(--red)'}">${(v.dist>=0?'+':'')+pct(v.dist)}</td><td class="num">${pct(v.vol)}</td><td><span class="chip ${v.trend?'up':'down'}">${v.trend?'Rialzo':'Ribasso'}</span></td></tr>`).join(''):'<tr><td colspan="7" class="mute">Nessun segnale: premi AGGIORNA.</td></tr>';
+	renderSignals();
+	fillSettings(st.set);
+	$('resetRow').innerHTML=resetAsk?'<span style="flex:1 1 240px">Sei sicuro? Tutto il portafoglio verrà cancellato.</span><button id="resetYes" class="red">Sì, cancella tutto</button><button id="resetNo" class="ghost">No</button>':'<button id="resetBtn" class="red">Azzera tutto</button>';
+}
+function renderSignals(){
+	const P=pfOf(st.set.pf),pf=st.sig&&st.sig.pf,share=c=>P.mix?(P.mix.find(m=>m[1]===c)||[0])[0]:0;
+	const tag=c=>{const s=share(c);return s?'<small>nel tuo livello: '+Math.round(s*100)+'%</small>':'<small>non usata nel tuo livello</small>'};
+	const pcs=v=>(v>=0?'+':'')+pct(v);
+	const chip=on=>`<span class="chip ${on?'up':'down'}">${on?'Sopra':'Sotto'}</span>`;
+	let h='';
+	if(!pf||!pf.gtaaD||!pf.uisD){h='<p class="mute" style="margin:0">Premi AGGIORNA per scaricare i segnali delle strategie.</p>'}
+	else{
+		const L=pf.lrsD;
+		h+=`<p class="sigh">Leva 2x con trend ${tag('lrs')}</p><div class="scroll"><table><thead><tr><th>Indicatore</th><th class="num">Chiusura</th><th class="num">Media 200 gg</th><th class="num">Distanza</th><th>Trend</th></tr></thead><tbody><tr><td class="tick">SPY</td><td class="num">${n2(L.p)}</td><td class="num">${n2(L.m)}</td><td class="num">${pcs(L.p/L.m-1)}</td><td>${chip(L.p>L.m)}</td></tr></tbody></table></div><p class="sigres">Scelta di questa settimana (dati al ${itDate(L.date)}): <b>${L.p>L.m?'XS2L, S&amp;P 500 a leva 2x':'XEON, liquidità'}</b></p>`;
+		h+=`<p class="sigh">Faber GTAA ${tag('gtaa')}</p><div class="scroll"><table><thead><tr><th>Indicatore</th><th>ETF</th><th class="num">Chiusura fine mese</th><th class="num">Media 10 mesi</th><th class="num">Distanza</th><th>Stato</th></tr></thead><tbody>`+pf.gtaaD.map(d=>`<tr><td class="tick">${d.k}</td><td>${d.on?d.id:d.id+' → XEON'}</td><td class="num">${n2(d.p)}</td><td class="num">${n2(d.m)}</td><td class="num">${pcs(d.p/d.m-1)}</td><td>${chip(d.on)}</td></tr>`).join('')+`</tbody></table></div><p class="sigres">Scelta del mese (dati al ${itDate(pf.month)}): <b>${pf.gtaaD.map(d=>'20% '+(d.on?d.id:'XEON')).join(' · ')}</b></p>`;
+		const V=pf.vaaD,best=Object.keys(pf.vaa)[0];
+		const vrow=(d,grp)=>`<tr><td class="tick">${d.k}</td><td>${d.id}</td><td>${grp}</td><td class="num" style="color:${d.s>=0?'var(--grn)':'var(--red)'}">${pcs(d.s)}</td></tr>`;
+		h+=`<p class="sigh">Vigilant (VAA) ${tag('vaa')}</p><div class="scroll"><table><thead><tr><th>Indicatore</th><th>ETF</th><th>Gruppo</th><th class="num">Punteggio momentum</th></tr></thead><tbody>`+V.off.map(d=>vrow(d,'attacco')).join('')+V.def.map(d=>vrow(d,'difesa')).join('')+`</tbody></table></div><p class="sigres">${V.attack?'Tutti i mercati in attacco sono positivi: si sceglie il migliore.':'Almeno un mercato in attacco è negativo: si passa alla difesa.'} Scelta del mese: <b>100% ${best}</b></p>`;
+		const U=pf.uisD;
+		h+=`<p class="sigh">Azioni-obbligazioni ${tag('uis')}</p><div class="scroll"><table><thead><tr><th>Indicatore</th><th>ETF</th><th class="num">Ultimi 72 giorni</th><th class="num">Quota scelta</th></tr></thead><tbody><tr><td class="tick">SPY</td><td>CSSPX</td><td class="num">${pcs(U.spy)}</td><td class="num">${pct(U.w,0)}</td></tr><tr><td class="tick">TLT</td><td>IS04</td><td class="num">${pcs(U.tlt)}</td><td class="num">${pct(1-U.w,0)}</td></tr></tbody></table></div><p class="sigres">Scelta del mese (dati al ${itDate(U.date)}): <b>${[U.w>0?pct(U.w,0)+' CSSPX':'',U.w<1?pct(1-U.w,0)+' IS04':''].filter(Boolean).join(' + ')}</b></p>`;
+		h+=`<p class="sigh">Permanent Portfolio ${tag('pp')}</p><p class="sigres" style="margin-top:0">Nessun segnale: sempre 25% CSSPX · 25% IS04 · 25% SGLD · 25% XEON.</p>`;
+	}
+	$('sigBox').innerHTML=h;
+	$('sigOld').hidden=P.id!=='app';
+}
+function fillSettings(s){$('sTv').value=s.tv;$('sMax').value=s.max;$('sOff').value=s.off;$('sThr').value=s.thr;$('sMin').value=s.min;$('sDthr').value=setv(s,'dthr');$('sDadd').value=setv(s,'dadd');$('sDmax').value=setv(s,'dmax')}
+function readSettings(){
+	const ids={tv:'sTv',max:'sMax',off:'sOff',thr:'sThr',min:'sMin',dthr:'sDthr',dadd:'sDadd',dmax:'sDmax'},out={};
+	for(const k in ids){const raw=$(ids[k]).value;let v=raw===''?NaN:+raw;if(!isFinite(v))v=DEF[k];v=Math.min(LIM[k][1],Math.max(LIM[k][0],v));if(k==='dmax')v=Math.round(v);out[k]=v}
+	return out;
+}
+$('opts').addEventListener('toggle',()=>{if(!$('opts').open||!st)return;$('optMsg').innerHTML='';resetAsk=false;renderOpts();requestAnimationFrame(drawRules)});
+$('mainCard').addEventListener('toggle',()=>{if($('hist')&&$('mainCard').open)drawHist()});
+$('mainCard').querySelector('summary').addEventListener('click',()=>{if(!$('todo').hidden)chartOpen=!$('mainCard').open});
+$('trendCard').addEventListener('toggle',()=>{if($('trendCard').open&&st)drawTrend()});
+
+/* ---------- eventi ---------- */
+document.addEventListener('click',async e=>{
+	const t=e.target.closest&&e.target.closest('button');if(!t)return;
+	const id=t.id;
+	if(id==='startBtn'){const c=+$('initCap').value;if(!(c>0)){msg('Scrivi una cifra maggiore di zero, per esempio 10000.');return}
+		clearMsg();st=normalize({capital:c,start:today(),cash:c,pos:{},set:{...DEF,pf:PF[startSel-1].id},sig:null,flows:[],trades:[],hist:[{date:today(),value:c,E:null,inv:c}]});save();render();await refreshAll();return}
+	if(id==='refreshBtn'){await refreshAll();return}
+	if(id==='addCash'){cashOp(1);return}
+	if(id==='subCash'){cashOp(-1);return}
+	if(id==='rApply'){applyRisk(riskSel);return}
+	if(id==='rBack'){riskSel=riskOf(st.set)||3;renderRisk();return}
+	if(id==='undoBtn'){if(undoSnap){st=normalize(JSON.parse(undoSnap));riskSel=null;for(const k in draft)delete draft[k];save();clearMsg();render();msg('Operazione annullata.',true)}return}
+	if(t.dataset.ex){execOrder(t.dataset.ex,t.dataset.side,t);return}
+	if(id==='fixSave'){
+		for(const u of UNIVERSE){const q=document.querySelector(`[data-fq="${u.id}"]`).value,p=document.querySelector(`[data-fp="${u.id}"]`).value;const pos=st.pos[u.id]=st.pos[u.id]||{};pos.qty=q===''?0:Math.max(0,+q||0);if(p!=='')pos.price=Math.max(0,+p||0);
+			const a=document.querySelector(`[data-fa="${u.id}"]`),av=+a.value;if(!(pos.qty>0)||!(av>0))delete pos.avg;else if(a.value!==a.defaultValue)pos.avg=av}
+		st.cash=r2(+$('fixCash').value||0);recordHist();save();render();optMsg('Correzioni salvate.',true);return}
+	if(id==='setSave'){st.set={...st.set,...readSettings()};riskSel=null;fillSettings(st.set);save();render();optMsg('Impostazioni salvate.',true);return}
+	if(id==='setDef'){fillSettings(DEF);optMsg('Valori predefiniti inseriti: premi Salva impostazioni per confermarli.',true);return}
+	if(id==='expBtn'){const b=$('bak');b.style.display='block';b.value=JSON.stringify(st);b.select();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b.value],{type:'application/json'}));a.download='backup-portafoglio-'+today()+'.json';a.click()}catch(err){}optMsg('Backup scaricato e mostrato qui sotto: conservane una copia.',true);return}
+	if(id==='impBtn'){const b=$('bak');if(b.style.display!=='block'||!b.value.trim()){b.style.display='block';b.value='';b.focus();optMsg('Incolla il testo del backup nel riquadro, poi premi di nuovo Importa backup.',true);return}
+		let j=null;try{j=normalize(JSON.parse(b.value))}catch(err){}
+		if(!j||!j.pos){optMsg('Il testo inserito non è un backup valido.');return}
+		st=j;riskSel=null;for(const k in draft)delete draft[k];save();render();optMsg('Backup importato.',true);return}
+	if(id==='resetBtn'){resetAsk=true;renderOpts();return}
+	if(id==='resetNo'){resetAsk=false;renderOpts();return}
+	if(id==='resetYes'){st=null;riskSel=null;resetAsk=false;for(const k in draft)delete draft[k];try{localStorage.removeItem(KEY)}catch(err){}mem=null;$('opts').open=false;clearMsg();render();return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='rSlider'){riskSel=+e.target.value;renderRisk();return}if(e.target.id==='kSlider'){startSel=+e.target.value;renderStartRisk();return}if(e.target.id==='initCap'){renderStartRisk();return}const d=e.target.dataset||{};if(d.oq)(draft[d.oq]=draft[d.oq]||{}).q=e.target.value;if(d.of){(draft[d.of]=draft[d.of]||{}).f=e.target.value;const o=orderList();if(o)for(const x of o.list){const i=$('oq-'+x.u.id);if(i&&x.qty>0&&(draft[x.u.id]||{}).q===undefined)i.value=x.qty}}if(d.op)(draft[d.op]=draft[d.op]||{}).p=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='initCap')$('startBtn').click();if(e.target.id==='cashAmt')e.preventDefault()});
+new ResizeObserver(()=>requestAnimationFrame(()=>{if(st){drawTrend();drawHist();drawSpark()}drawMini()})).observe(document.querySelector('.screen'));
+
+/* ---------- grafici del backtest ---------- */
+const BTD={"q":{"x":["2006-03","2006-06","2006-09","2006-12","2007-03","2007-06","2007-09","2007-12","2008-03","2008-06","2008-09","2008-12","2009-03","2009-06","2009-09","2009-12","2010-03","2010-06","2010-09","2010-12","2011-03","2011-06","2011-09","2011-12","2012-03","2012-06","2012-09","2012-12","2013-03","2013-06","2013-09","2013-12","2014-03","2014-06","2014-09","2014-12","2015-03","2015-06","2015-09","2015-12","2016-03","2016-06","2016-09","2016-12","2017-03","2017-06","2017-09","2017-12","2018-03","2018-06","2018-09","2018-12","2019-03","2019-06","2019-09","2019-12","2020-03","2020-06","2020-09","2020-12","2021-03","2021-06","2021-09","2021-12","2022-03","2022-06","2022-09","2022-12","2023-03","2023-06","2023-09","2023-12","2024-03","2024-06","2024-09","2024-12","2025-03","2025-06","2025-09","2025-12","2026-03","2026-06","2026-09","2026-12"],"l1":[10322,10466,10721,11218,11420,11604,12312,12930,13416,13635,12861,13186,13120,13075,14059,14661,14709,14646,15041,15930,16473,16664,16610,16664,16885,16316,16920,16748,16887,16607,17125,17514,17637,18146,17721,18073,18033,17864,17588,17503,17800,18408,18507,17990,18437,18621,19063,19749,19809,19955,20137,19602,20027,20525,20992,21662,21347,22283,22950,23462,23869,24907,25000,25705,25836,24819,24143,24246,25216,25580,24851,25681,26816,27285,28983,28407,29628,30660,32760,34167,35972,35416,36544,35193],"l5":[10196,10000,10249,11333,11367,12217,13084,12826,13296,13120,12910,13316,13048,14226,16674,18030,19222,17428,17236,18628,19691,19610,18554,17270,18961,18364,19519,19320,20876,21116,22082,24484,25002,26496,25737,26306,26511,26044,25351,23896,24314,24889,25900,26278,27437,28494,30291,32207,32888,33685,35585,32060,32716,32528,33483,36248,33881,34877,37704,41768,44464,47903,48144,51694,48642,47212,46275,44946,45552,48442,46864,49397,53730,55252,58883,58013,56825,59403,65648,68346,67572,73048,73273,67829],"l8":[10093,9692,10003,11062,11029,11941,12484,11920,12180,11666,11827,12771,12153,13688,16603,17819,19385,17389,17340,18865,20141,20101,19253,17736,20087,19698,21146,20659,22941,23300,24631,28093,28963,31123,30826,31889,32572,31898,30715,28397,29265,30110,31630,32795,34934,36691,39164,42251,42598,44157,47384,40210,41514,41312,42955,47182,43537,44992,49512,57070,61181,67528,67846,75600,68894,64097,62579,61657,63016,68610,65375,71206,79276,82510,88360,87570,83446,87069,96796,99768,94154,105099,104053,94646],"l11":[10286,9606,9882,10837,10813,11770,11811,10671,10729,10042,10134,10725,10423,10788,13697,14876,16197,13814,13797,16109,17678,17711,15780,13627,16374,15661,17261,16118,18813,19514,21227,25039,25749,28060,28626,29258,29828,29658,27668,24580,25471,26567,28113,29897,32930,34633,36998,41194,40030,42238,47077,35913,37489,37304,38532,43951,38571,39868,45517,55006,60478,69372,69790,82971,73446,67134,66692,64757,66679,75498,70074,76991,89804,95468,103847,105760,98199,104383,117820,121469,110780,127621,130352,110569],"world":[10406,10356,10834,11732,11998,12737,13003,12597,11484,11148,9678,7469,6557,7986,9503,9909,10238,8927,10300,11205,11688,11761,9529,10364,11586,10962,11666,12139,12882,12802,13866,14923,15077,15841,15443,15473,15930,16027,14481,15184,15263,15488,16313,16475,17683,18436,19404,20511,20409,20489,21276,18508,20768,21493,21520,23471,18271,21867,23692,27364,28831,30857,30446,32362,30591,25959,24107,26536,28445,30156,29096,32380,34913,35768,38148,37720,37351,41598,44757,46183,45392,51692,52122,47401],"spy":[10278,10120,10668,11373,11449,12181,12413,11958,10847,10572,9637,7558,6708,7800,9000,9550,10068,8924,9920,10988,11636,11639,10031,11196,12617,12258,13036,12986,14350,14771,15546,17182,17474,18376,18584,19495,19667,19707,18441,19736,19998,20489,21263,22104,23412,24131,25197,26901,26633,27580,29690,25672,29145,30377,30910,33688,27136,32608,35555,39864,42396,45940,46203,51316,48948,41062,39037,41989,45121,49037,47456,52980,58485,61046,64557,66165,63342,70168,75867,77889,74484,85749,87788,79668]},"dd":{"x":["2006-01","2006-02","2006-03","2006-04","2006-05","2006-06","2006-07","2006-08","2006-09","2006-10","2006-11","2006-12","2007-01","2007-02","2007-03","2007-04","2007-05","2007-06","2007-07","2007-08","2007-09","2007-10","2007-11","2007-12","2008-01","2008-02","2008-03","2008-04","2008-05","2008-06","2008-07","2008-08","2008-09","2008-10","2008-11","2008-12","2009-01","2009-02","2009-03","2009-04","2009-05","2009-06","2009-07","2009-08","2009-09","2009-10","2009-11","2009-12","2010-01","2010-02","2010-03","2010-04","2010-05","2010-06","2010-07","2010-08","2010-09","2010-10","2010-11","2010-12","2011-01","2011-02","2011-03","2011-04","2011-05","2011-06","2011-07","2011-08","2011-09","2011-10","2011-11","2011-12","2012-01","2012-02","2012-03","2012-04","2012-05","2012-06","2012-07","2012-08","2012-09","2012-10","2012-11","2012-12","2013-01","2013-02","2013-03","2013-04","2013-05","2013-06","2013-07","2013-08","2013-09","2013-10","2013-11","2013-12","2014-01","2014-02","2014-03","2014-04","2014-05","2014-06","2014-07","2014-08","2014-09","2014-10","2014-11","2014-12","2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"l1":[-1,-1.8,-1.6,-1,-4,-8.2,-4.9,-3.6,-3.7,-2.7,-0.3,-0.9,-2.4,-2,-4.2,-1.1,-1.7,-2.6,-2.8,-4.6,-1.1,-1,-3,-2.7,-2.5,-1.2,-3,-3.7,-3.8,-2.9,-3.3,-6.7,-7.5,-9.3,-9.1,-7.1,-6.7,-6,-6.9,-6.4,-6.1,-6.3,-7.1,-3.1,-2.2,-3.3,-2.3,-4,-6,-7.1,-4.5,-2.1,-5.7,-4.6,-4.6,-4,-2.5,-1.7,-4.3,-2.4,-1.3,-0.6,-3.6,-1.2,-3.3,-4.3,-2.6,-5.2,-4.8,-4.9,-3.8,-4.7,-4.2,-2.9,-4.1,-4.6,-7.2,-7.4,-6.9,-6.2,-4.9,-5.1,-5.5,-4.6,-4.1,-4.4,-4.1,-3.9,-3.3,-5.4,-4.6,-3.4,-3,-2.5,-0.9,-1.3,-1.3,-1.9,-1.7,-1.6,-0.6,-0.5,-2.3,-2.4,-2.4,-2.7,-1.7,-1.1,-0.4,-1.6,-2.9,-1.3,-1.7,-2.6,-3.1,-5.3,-4.4,-4,-4.7,-4.6,-4.6,-4.1,-3.4,-3.1,-3,-2.5,-1.4,-1.9,-2.6,-2.9,-5.1,-5,-3.6,-2.4,-2.5,-1.4,-1.5,-1.2,-1.6,-0.3,-0.9,-1.1,-0.9,-1.4,-1.1,-5.1,-3.9,-3.9,-3.3,-3,-2.9,-3.8,-2.5,-4.1,-4,-5.8,-4.3,-3.3,-3.6,-2.1,-2.6,-1.8,-0.9,-1,-1.1,-1.5,-1.1,-0.6,-1.3,-3.9,-6.7,-3.4,-1.3,-1.2,-0.2,-1.9,-4.2,-4.4,-4,-2.8,-1.9,-1.7,-1.9,-0.5,-1.5,-2.7,-2.3,-1.4,-1.9,-1.5,-3.1,-3.3,-3.9,-3.1,-3.5,-4.2,-5.5,-6,-7.2,-6.4,-8.8,-8.8,-8.5,-8.5,-7.8,-8,-7.8,-4.1,-5,-4.2,-4.2,-5.2,-5.8,-6.8,-6.3,-5.4,-4.3,-3.5,-0.7,-2.4,-2.5,-1.8,-3,-3.4,-1.3,-1.3,-2.8,-2.9,-2.6,-1.8,-2.6,-5.5,-1.6,-0.9,-1.2,-1.1,-0.6,-1.6,-2.7,-1.7,-3.1,-4.3,-5.7,-2.9,-1.8,-5.7,-5.3,-3.6,-2,-1.8,-6.8,-5.6],"l5":[-1.9,-4,-4.1,-1.4,-4.9,-6.6,-7.4,-7.5,-5.7,-3.2,-1.9,-1.1,-3.2,-6.6,-9,-3.2,-1.9,-3,-5.1,-7.9,-4.7,-4.4,-9.6,-8.5,-7.1,-6.4,-4.7,-5.2,-6.3,-6.3,-6.4,-7.1,-7.1,-7.1,-6.7,-5.5,-5.3,-6.2,-6.5,-5,-1.6,-8.2,-9.2,-4.9,-4.5,-8,-6.8,-3.3,-6.4,-7.9,-2.7,-3.9,-14.3,-14.3,-14.1,-16.5,-17.1,-14.4,-11.8,-10.6,-7,-4.3,-8.7,-3.6,-5.8,-8.7,-6.1,-11.1,-9.7,-11.2,-15.8,-16.3,-14.9,-11.2,-11.2,-11.4,-13.8,-14.4,-12.4,-10,-8,-7.1,-10.5,-8.1,-4.6,-3.3,-1.9,-2.3,-4,-6.8,-4.8,-3.6,-3.2,-3.7,-1.6,-2,-2.9,-4.1,-2.2,-4,-1.4,-1.1,-3.5,-4.1,-4.7,-7.4,-5.6,-5.3,-3.9,-2.4,-3.4,-1.8,-2.3,-4.1,-4.7,-7.4,-7.3,-6.9,-8.9,-12,-11.9,-11.9,-12.2,-12.1,-12.8,-12.2,-8.3,-6.8,-7.5,-6.8,-7.9,-5.2,-2.7,-1.6,-2.5,-2.8,-1.6,-1.4,-2,-2.2,-1.3,-0.7,-1.9,-1.1,-2.4,-9.2,-8.4,-8.6,-7.1,-5.2,-5,-3,-1.6,-7.3,-8.9,-11.1,-10.6,-10.8,-11.8,-7.4,-11.3,-11.1,-8.3,-10.6,-7.7,-8.5,-3.6,-3.5,-5.8,-11.1,-11.7,-9.6,-10,-9.2,-6.4,-1.5,-10.8,-8.8,-8,-1.6,-5,-3.6,-3.1,-1,-3.5,-2.1,-3.5,-1.6,-4.5,-4.4,-3.5,-4.3,-7.7,-8,-7.6,-8.9,-9.2,-9.2,-9.7,-10.4,-11.2,-11.1,-11,-13.8,-14,-15,-16.3,-12.6,-12.6,-10.4,-8.5,-8.7,-10,-12.5,-12.8,-10.1,-7,-3.4,-1.2,-5.6,-4.8,-1,-5.7,-9.6,-4.8,-3.4,-3.3,-4.4,-4.7,-5.2,-8.4,-8.5,-8.2,-6.6,-2.5,-3.3,-1.2,-4.1,-5.6,-2.9,-2.1,-3.7,-9.8,-8.1,-4.3,-7.2,-8.2,-4.2,-4.4,-3.6,-10.9,-10.5],"l11":[-4.1,-5,-3.3,-3.2,-9.8,-10.4,-14.4,-14.8,-11.6,-7.4,-4,-1.9,-2.3,-7.2,-9.5,-4.5,-1.8,-5.9,-10.9,-16,-10.9,-7.1,-11.6,-13.8,-13.9,-14.4,-14.2,-13.9,-18.5,-19,-19.9,-19.2,-18.3,-18.8,-18.8,-15.3,-16.1,-16.7,-16.7,-15.4,-13.6,-17.1,-19,-5.2,-5.6,-9.2,-8.2,-2.9,-11.1,-13.3,-4.7,-4.3,-17.5,-20.6,-20.3,-24.3,-24.2,-20.7,-16.7,-13.4,-5.5,-4.5,-10.1,-4.2,-5,-10.6,-7.2,-17.1,-16,-17.8,-22.9,-27.2,-24.8,-20.1,-18,-16.5,-22.4,-23.6,-17.8,-14.8,-10.7,-10.4,-15.8,-15.3,-10.3,-7.2,-4,-5,-4,-9.9,-5.8,-7.7,-6.7,-6.8,-2.3,-3,-6.4,-9.1,-2.8,-5.9,-1.9,-1.6,-4.7,-6.1,-3.5,-10.9,-5.7,-7.3,-6.4,-3.9,-5.8,-3.9,-3.3,-5.8,-6.5,-13.3,-12.6,-12.1,-15.6,-21.6,-22.2,-21.7,-21.7,-19.6,-19.8,-21.6,-15.7,-11.3,-13.4,-13.4,-16.3,-8.4,-3.4,-1.7,-3.6,-4.2,-3,-2.3,-3,-3.5,-1.1,-1.3,-1.7,-1,-2.9,-17,-16.4,-16.9,-14.2,-9.8,-9,-4.2,-2.4,-15.6,-18.9,-25.6,-24.6,-24.3,-25.5,-19.8,-24.6,-24.5,-20.4,-25,-21.7,-22.7,-15.1,-13.7,-7.3,-19.5,-21.7,-19.3,-19,-20.3,-15.7,-7.3,-15.1,-14.2,-12.5,-2.4,-6.2,-5.5,-7.2,-2.1,-6.8,-3.6,-4.1,-2.8,-8.6,-8.7,-4.9,-6.6,-14.1,-15.6,-15.9,-18.3,-19.4,-20.5,-19.7,-18.6,-20.3,-20.3,-19.3,-22.9,-25.2,-23.4,-26.2,-22.2,-22.1,-17.1,-11.7,-13.2,-16.8,-22.4,-21.6,-15.2,-10.8,-3.7,-1.9,-9.5,-8,-1.3,-8.2,-13.9,-7.5,-4.7,-4.4,-6.5,-7.9,-7.9,-16.3,-14.6,-18.1,-14.8,-8.2,-7.8,-3.5,-4.9,-8.6,-4.7,-4.3,-4.6,-12,-11.6,-4.5,-7.8,-7.2,-3.5,-5.6,-5.8,-20.1,-19.3],"world":[-2.9,-2.3,-1.7,-1.8,-6.9,-11.3,-9.2,-5.4,-3.5,-1,-1.6,-0.9,-1.4,-4.1,-6.6,-1.2,-1.5,-3.4,-6.6,-9.9,-6.7,-3.8,-8.3,-7.5,-15.9,-15.8,-17.1,-13.1,-9.4,-16.6,-21.2,-21.9,-29.9,-50.4,-55.1,-51.3,-51.7,-54.9,-58.4,-49.8,-44.3,-42.1,-42.3,-35.2,-33.8,-31,-30.1,-27.4,-29.6,-31.3,-27.5,-24,-33,-33.5,-33,-30.3,-27.6,-22.9,-22,-20,-16.6,-14.1,-18.6,-13.6,-13.9,-16.1,-14.4,-26.7,-29.3,-30.4,-28,-25.7,-21.9,-17,-16.7,-17.1,-22.1,-23.7,-20.4,-18.4,-15.4,-13.3,-16,-12,-8,-7.1,-5.5,-5.5,-3.6,-8.7,-5.9,-4,-3.1,-3.6,-2.1,-2.5,-4.4,-6.3,-2.8,-2.8,-1.1,-0.8,-3.1,-4.5,-3.8,-9.4,-3.6,-7.1,-6.7,-4,-3.8,-1.7,-2,-4.2,-6.5,-13.8,-14.8,-12.9,-9.4,-10.9,-18.4,-19.8,-13.2,-10.6,-9.7,-11.9,-8.1,-4.3,-4.6,-4.5,-6.2,-3.5,-1,-0.7,-1.3,-1.4,-1.5,-1,-1.4,-2.1,-0.7,-0.6,-1.5,-1,-1.8,-9.9,-9.3,-9.2,-7.4,-7.9,-7.4,-6.4,-5.3,-13,-12.6,-20,-17.4,-9.6,-8.2,-4.5,-8.2,-8.1,-2.4,-7.3,-5,-4.9,-0.6,-1.8,-4,-11.1,-34.2,-27.5,-18.5,-11.9,-8.7,-3.4,-7.4,-6.7,-5.5,-1.1,-4.1,-3.9,-4.7,-1.6,-4,-2.6,-3.1,-2.3,-5,-5.4,-4.5,-5.5,-8.9,-9.9,-13.5,-13.9,-18.7,-22.4,-21.7,-18.4,-26.2,-26.4,-23.6,-19.7,-18.7,-15.4,-17.7,-13.6,-13.4,-11.6,-9,-9.6,-11.3,-14.9,-12.7,-5.9,-3,-1.6,-1,-5,-3.8,-1.1,-4.3,-8.1,-4,-3,-2.7,-4.1,-4.9,-3.6,-7.2,-16.5,-5.3,-1.7,-1.6,-2.8,-1.4,-3.2,-5,-2.2,-1.9,-2.5,-9.7,-6.2,-2.2,-4.7,-4.1,-1.5,-3.1,-4.1,-12.3,-11.4]}};
+const BSER={l1:['Livello 1','#2bd576'],l5:['Livello 5','#c9d94a'],l8:['Livello 8','#ff9f43'],l11:['Livello 11','#ff4d5e'],world:['Borsa mondiale','#4da3ff'],spy:['S&P 500','#8b98ab']};
+function bLegend(id,keys){$(id).innerHTML=keys.map(k=>`<span><i style="background:${BSER[k][1]}"></i>${esc(BSER[k][0])}</span>`).join('')}
+function bChart(svgId,data,keys,o){
+	const s=$(svgId);const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+	const m={l:o.ml||62,r:14,t:12,b:26},X=data.x,n=X.length;
+	let lo=Infinity,hi=-Infinity;keys.forEach(k=>data[k].forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v}));
+	if(o.log){lo=Math.log(lo*0.95);hi=Math.log(hi*1.05)}else{lo=Math.min(lo*1.05,0);hi=0}
+	const tx=v=>o.log?Math.log(v):v;
+	const x=i=>m.l+(W-m.l-m.r)*i/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-(tx(v)-lo)/(hi-lo));
+	let g='';
+	(o.ticks).forEach(v=>{if(tx(v)<lo||tx(v)>hi)return;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2638"/><text x="${m.l-8}" y="${y(v)}" text-anchor="end" dominant-baseline="middle">${o.fmt(v)}</text>`});
+	X.forEach((d,i)=>{const yr=+d.slice(0,4);if(d.slice(5,7)===(o.mon||'03')&&yr%4===2)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${yr}</text>`});
+	keys.slice().reverse().forEach(k=>{const v=data[k];const d=v.map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(q).toFixed(1)).join('');
+		if(o.area&&k===keys[0])g+=`<path d="${d} L${x(n-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="${BSER[k][1]}" fill-opacity=".15"/>`;
+		g+=`<path d="${d}" fill="none" stroke="${BSER[k][1]}" stroke-width="${k[0]==='l'?2.4:1.6}"/>`});
+	s.innerHTML=g;
+}
+bLegend('bLeg1',['l1','l5','l8','l11','world','spy']);bLegend('bLeg2',['world','l11','l5','l1']);
+let rulesW=0;
+function drawRules(){
+	if(!$('rulesDet').open)return;
+	rulesW=$('bChart1').clientWidth;
+	bChart('bChart1',BTD.q,['l1','l5','l8','l11','world','spy'],{log:true,ticks:[10000,20000,40000,80000,160000],fmt:v=>(v/1000)+'k €'});
+	bChart('bChart2',BTD.dd,['world','l11','l5','l1'],{area:true,ticks:[0,-10,-20,-30,-40,-50,-60],fmt:v=>v+'%',mon:'01',ml:48});
+}
+$('rulesDet').addEventListener('toggle',()=>requestAnimationFrame(drawRules));
+new ResizeObserver(()=>requestAnimationFrame(()=>{const w=$('bChart1').clientWidth;if(w&&w!==rulesW)drawRules()})).observe($('bChart1').parentNode);
+window.__strategy={sma,vol,signals,targets,dipLevel,trendChart};
+render();
+if(st&&(!st.lastRefresh||new Date(st.lastRefresh).toDateString()!==new Date().toDateString()))refreshAll();
+}
+</script>
+</body>
+</html>
