@@ -77,7 +77,7 @@ dialog#zoom{width:min(1100px,96vw);max-height:96vh;padding:18px 20px;border:1px 
 .rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .rbox{background:var(--g2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rbox span{font-size:14px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbox b{display:block;white-space:nowrap;font:700 clamp(24px,2.9vw,32px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px}.rbox b small{display:block;font-size:.65em;font-weight:600;margin-top:2px}.rbox em{font-style:normal;font-size:15px}
 @media(max-width:860px){.rstats{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.rstats{grid-template-columns:minmax(0,1fr)}.rticks{font-size:12px}}
-.vhealth{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:12px;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--g2);color:var(--ink);font:500 16px Inter,sans-serif;text-align:left;cursor:pointer}.vhealth[hidden]{display:none}.vhealth:hover{border-color:var(--mute)}.vhealth i{width:14px;height:14px;border-radius:50%;flex:none}.vhealth u{color:var(--mute);font-size:14px;text-underline-offset:3px}
+.vhealth{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:6px;padding:8px 0;min-height:44px;border:0;background:none;color:var(--ink);font:500 16px Inter,sans-serif;text-align:left;cursor:pointer}.vhealth[hidden]{display:none}.vhealth:hover{background:none}.vhealth:hover u{color:var(--ink)}.vhealth i{width:14px;height:14px;border-radius:50%;flex:none}.vhealth u{color:var(--mute);font-size:14px;text-underline-offset:3px}
 .health{margin-top:16px;background:var(--g2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}.health .hh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:17px}.health .hh i{width:14px;height:14px;border-radius:50%;flex:none}.health p{margin:8px 0 0}
 .hbar{position:relative;height:12px;border-radius:99px;margin:14px 0 4px;background:linear-gradient(90deg,var(--red) 0 5%,var(--yel) 5% 25%,var(--grn) 25%)}.hbar b{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:#fff;border:1px solid #05070b;transform:translateX(-50%)}.hends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .warnbox{margin:16px 0 0;padding:12px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--yel) 45%,transparent);border-left:5px solid var(--yel);background:color-mix(in srgb,var(--yel) 10%,transparent);color:var(--yel);font-weight:700;font-size:17px}
@@ -184,10 +184,9 @@ thead th{font-size:12px;color:var(--mute);font-weight:600}tbody tr:last-child td
 		<div class="left">
 			<div class="card">
 				<div class="vtop"><div>
-				<p class="ctitle">Valore del portafoglio</p>
+				<p class="ctitle" id="vUpd">Valore del portafoglio</p>
 				<div class="bigv" id="vVal">–</div>
 				<div class="gain" id="vGain"></div>
-				<div class="small mute" id="vUpd" style="margin-top:4px"></div>
 				</div><div class="spark" title="Andamento del portafoglio"><svg id="spark" role="img" aria-label="Andamento del portafoglio in miniatura"></svg><span class="small mute" id="sparkLab"></span></div></div>
 				<div id="vPos"></div>
 				<button class="vhealth" id="vHealth" hidden></button>
@@ -666,10 +665,10 @@ function msg(text,ok,snap){
 function clearMsg(){$('msg').innerHTML='';undoSnap=null}
 function optMsg(text,ok){$('optMsg').innerHTML=`<div class="msg ${ok?'ok':'err'}"><span></span></div>`;$('optMsg').querySelector('span').textContent=text}
 function refreshedLabel(){
-	if(!st||!st.lastRefresh)return 'Prezzi non ancora scaricati';
+	if(!st||!st.lastRefresh)return 'Valore del portafoglio';
 	const d=new Date(st.lastRefresh),now=new Date();
 	const hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
-	return d.toDateString()===now.toDateString()?'Prezzi aggiornati oggi alle '+hm:'Prezzi aggiornati il '+d.toLocaleDateString('it-IT')+' alle '+hm;
+	return d.toDateString()===now.toDateString()?'Valore del portafoglio oggi alle '+hm:'Valore del portafoglio il '+d.toLocaleDateString('it-IT')+' alle '+hm;
 }
 /* tachimetro del rischio: lancetta a sinistra = prudente, a destra = audace */
 function gauge(n){

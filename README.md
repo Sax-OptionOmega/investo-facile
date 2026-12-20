@@ -12,7 +12,7 @@ Contenuto:
 
 | Percorso | Cos'è |
 |---|---|
-| `app/index.html` | L'app completa (HTML, stile e codice in un solo file). GitHub la pubblica da sola a ogni modifica; si può anche trascinare su Netlify. |
+| `app/index.html` | L'app completa (HTML, stile e codice in un solo file). GitHub la pubblica da sola a ogni modifica. |
 | `worker/worker.js` | Il servizio prezzi. Va incollato nel Worker Cloudflare. |
 | `test/test.mjs` | Test automatici del Worker con fonti simulate (facoltativi). |
 | `ricerca/` | Le simulazioni da cui vengono i livelli di rischio. |
@@ -213,7 +213,7 @@ Sono nell'HTML in alto (sezioni `segnali`, `portafoglio`, `ordini`, `storico`, `
 | `STOOQ_KEY` | Secret | Attiva Stooq. Dal 2026 Stooq richiede una chiave per i download automatici; finora non siamo riusciti a ottenerla. |
 | `EODHD_KEY` | Secret | Attiva EODHD (piano gratuito: 20 chiamate al giorno, ultimo anno). Non verificato. |
 | `ALLOWED_SYMBOLS` | Text | Se presente, il Worker accetta solo questi simboli (separati da virgola). Oggi non è impostata. |
-| `ALLOWED_ORIGIN` | Text | Limita il CORS a un dominio (es. l'indirizzo Netlify). Default `*`. |
+| `ALLOWED_ORIGIN` | Text | Limita il CORS a un dominio (es. `https://sax-optionomega.github.io`). Default `*`. |
 | `SOURCE_ORDER` | Text | Ordine delle fonti. Usarla solo per prove e poi eliminarla. |
 | `SYMBOL_MAP` | Text | JSON per forzare il simbolo di una fonte, es. `{"CSSPX.MI":{"stooq":null,"twelvedata":"CSSPX:XMIL"}}`. |
 
@@ -247,10 +247,10 @@ Nota: da Yahoo si usa la chiusura semplice (già rettificata per gli split), non
 
 ## 6. Pubblicare le modifiche
 
-**App (Netlify)**
-1. Il file deve chiamarsi esattamente `index.html` (attenzione ai nomi tipo `index (1).html`).
-2. app.netlify.com > il sito > Deploys > trascina la cartella `app` nel riquadro "Drag and drop".
-3. Verifica che in cima compaia il nuovo deploy "Published", poi apri l'app e premi Ctrl+F5.
+**App (GitHub Pages)**
+1. Salva le modifiche con un commit e fai push su `main`.
+2. GitHub esegue i test e pubblica da solo la cartella `app` in un paio di minuti (scheda Actions del progetto).
+3. Apri https://sax-optionomega.github.io/investo-facile/ e premi Ctrl+F5.
 
 **Worker (Cloudflare)**
 1. dash.cloudflare.com > Workers & Pages > `prezzi-trend` > Edit code.
@@ -275,7 +275,7 @@ Simula le fonti (Yahoo che fallisce, dati vecchi, cache, ultimo dato di riserva)
 
 | Sintomo | Causa probabile | Cosa fare |
 |---|---|---|
-| L'app chiede la chiave Twelve Data | Netlify serve ancora la versione vecchia | Ricarica `index.html` e premi Ctrl+F5 |
+| L'app chiede la chiave Twelve Data | Il browser mostra ancora la versione vecchia | Ricarica la pagina con Ctrl+F5 |
 | "servizio prezzi non raggiungibile" | Worker giù o indirizzo errato | Apri `/health` del Worker |
 | "prezzo non disponibile per X" | Ticker Yahoo errato o fonti bloccate | Controlla il ticker col link della sezione 4; intanto inserisci il prezzo a mano |
 | Avviso "uso l'ultimo prezzo salvato" | Tutte le fonti hanno fallito | Riprova più tardi prima di eseguire ordini |
