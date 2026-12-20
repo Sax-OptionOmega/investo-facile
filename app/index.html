@@ -77,6 +77,7 @@ dialog#zoom{width:min(1100px,96vw);max-height:96vh;padding:18px 20px;border:1px 
 .rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .rbox{background:var(--g2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rbox span{font-size:14px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbox b{display:block;white-space:nowrap;font:700 clamp(24px,2.9vw,32px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px}.rbox b small{display:block;font-size:.65em;font-weight:600;margin-top:2px}.rbox em{font-style:normal;font-size:15px}
 @media(max-width:860px){.rstats{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.rstats{grid-template-columns:minmax(0,1fr)}.rticks{font-size:12px}}
+.vhealth{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:12px;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--g2);color:var(--ink);font:500 16px Inter,sans-serif;text-align:left;cursor:pointer}.vhealth[hidden]{display:none}.vhealth:hover{border-color:var(--mute)}.vhealth i{width:14px;height:14px;border-radius:50%;flex:none}.vhealth u{color:var(--mute);font-size:14px;text-underline-offset:3px}
 .health{margin-top:16px;background:var(--g2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}.health .hh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:17px}.health .hh i{width:14px;height:14px;border-radius:50%;flex:none}.health p{margin:8px 0 0}
 .hbar{position:relative;height:12px;border-radius:99px;margin:14px 0 4px;background:linear-gradient(90deg,var(--red) 0 5%,var(--yel) 5% 25%,var(--grn) 25%)}.hbar b{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:#fff;border:1px solid #05070b;transform:translateX(-50%)}.hends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .warnbox{margin:16px 0 0;padding:12px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--yel) 45%,transparent);border-left:5px solid var(--yel);background:color-mix(in srgb,var(--yel) 10%,transparent);color:var(--yel);font-weight:700;font-size:17px}
@@ -187,6 +188,7 @@ thead th{font-size:12px;color:var(--mute);font-weight:600}tbody tr:last-child td
 				<div class="bigv" id="vVal">–</div>
 				<div class="gain" id="vGain"></div>
 				<div class="small mute" id="vUpd" style="margin-top:4px"></div>
+				<button class="vhealth" id="vHealth" hidden></button>
 				</div><div class="spark" title="Andamento del portafoglio"><svg id="spark" role="img" aria-label="Andamento del portafoglio in miniatura"></svg><span class="small mute" id="sparkLab"></span></div></div>
 				<div id="vPos"></div>
 			</div>
@@ -756,11 +758,18 @@ function renderRisk(){
 	renderHealth();drawMini();
 }
 /* spia di salute: dove cadono gli ultimi 12 mesi del livello rispetto alla sua storia dal 1995. Solo informativa, non cambia gli ordini. */
-function renderHealth(){
-	const h=st.sig&&st.sig.pf&&st.sig.pf.health,q=PF[riskSel-1].q,el=$('rHealth');
-	if(!h||!h.r||h.r.length!==PF.length){el.innerHTML='<div class="hh"><b>Spia di salute</b></div><p class="mute">Premi AGGIORNA per calcolarla.</p>';return}
-	const r=h.r[riskSel-1];let k=0;while(k<100&&q[k+1]<=r)k++;const p=r<q[0]?0:k;
+function healthOf(n){
+	const h=st.sig&&st.sig.pf&&st.sig.pf.health;if(!h||!h.r||h.r.length!==PF.length)return null;
+	const q=PF[n-1].q,r=h.r[n-1];let k=0;while(k<100&&q[k+1]<=r)k++;const p=r<q[0]?0:k;
 	const [t,c]=p<5?['Molto sotto la norma','var(--red)']:p<25?['Sotto la norma','var(--yel)']:['Nella norma','var(--grn)'];
+	return {h,q,r,p,t,c};
+}
+function renderHealth(){
+	const cur=riskOf(st.set),v=$('vHealth'),o=cur?healthOf(cur):null;v.hidden=!cur;
+	if(cur)v.innerHTML=o?`Salute del livello ${cur}:<i style="background:${o.c}"></i><b style="color:${o.c}">${o.t}</b><u>dettagli</u>`:`Salute del livello ${cur}: premi AGGIORNA`;
+	const e=healthOf(riskSel),el=$('rHealth');
+	if(!e){el.innerHTML='<div class="hh"><b>Spia di salute</b></div><p class="mute">Premi AGGIORNA per calcolarla.</p>';return}
+	const {h,q,r,p,t,c}=e;
 	const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 	el.innerHTML=`<div class="hh"><b>Spia di salute del livello ${riskSel}</b><i style="background:${c}"></i><b style="color:${c}">${t}</b></div><div class="hbar" aria-hidden="true"><b style="left:${Math.min(99,Math.max(1,p))}%"></b></div><div class="hends"><span>Periodi peggiori</span><span>Periodi migliori</span></div><p>Negli ultimi 12 mesi questo livello avrebbe reso <b>${sg(r)}</b>. Di solito rende circa ${sg(q[50])}. Dal 1995 è andata peggio di così ${p===0?'quasi mai':p===1?'in 1 caso su 100':'in '+p+' casi su 100'}.</p><p class="mute">Serve solo a informarti (dati al ${itDate(h.date)}). Un periodo brutto non vuol dire che convenga cambiare livello: spesso, dopo, c'è stato un recupero.</p>`;
 }
@@ -958,6 +967,7 @@ document.addEventListener('click',async e=>{
 	const id=t.id;
 	if(id==='startBtn'){const c=+$('initCap').value;if(!(c>0)){msg('Scrivi una cifra maggiore di zero, per esempio 10000.');return}
 		clearMsg();st=normalize({capital:c,start:today(),cash:c,pos:{},set:{...DEF,pf:PF[startSel-1].id},sig:null,flows:[],trades:[],hist:[{date:today(),value:c,E:null,inv:c}]});save();render();await refreshAll();return}
+	if(id==='vHealth'){riskSel=riskOf(st.set);renderRisk();$('riskCard').open=true;requestAnimationFrame(()=>$('rHealth').scrollIntoView({behavior:'smooth',block:'center'}));return}
 	if(id==='refreshBtn'){await refreshAll();return}
 	if(id==='addCash'){cashOp(1);return}
 	if(id==='subCash'){cashOp(-1);return}
@@ -1015,7 +1025,8 @@ $('rulesDet').addEventListener('toggle',()=>requestAnimationFrame(drawRules));
 new ResizeObserver(()=>requestAnimationFrame(()=>{const w=$('bChart1').clientWidth;if(w&&w!==rulesW)drawRules()})).observe($('bChart1').parentNode);
 window.__strategy={sma,vol,signals,targets,dipLevel,trendChart};
 render();
-if(st&&(!st.lastRefresh||new Date(st.lastRefresh).toDateString()!==new Date().toDateString()))refreshAll();
+// aggiorna da solo una volta al giorno, e anche se mancano i dati della spia (versione nuova del programma)
+if(st&&(!st.lastRefresh||new Date(st.lastRefresh).toDateString()!==new Date().toDateString()||(riskOf(st.set)&&!healthOf(riskOf(st.set)))))refreshAll();
 }
 </script>
 </body>
