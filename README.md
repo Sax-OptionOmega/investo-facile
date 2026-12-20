@@ -63,29 +63,29 @@ AGGIORNA          -> grafico del portafoglio, se non ci sono ordini
 6. Ogni FATTO e ogni movimento di soldi si può annullare subito con **Annulla** nel messaggio verde.
 7. **Opzioni** è l'ultimo riquadro, chiuso all'inizio (si apre con la freccia), con: correzione di quote e liquidità, registro operazioni, segnali di mercato, impostazioni della strategia (leva massima limitata a 2x), backup, regole e backtest, azzeramento.
 
-8. I riquadri **Andamento del portafoglio**, **Andamento della borsa mondiale** e **Rischio** sono chiusi all'inizio e si aprono con la freccia. **Rischio** contiene uno slider da 1 a 11 (costante `PF`). Il grafico piccolo confronta il livello con S&P 500 e Treasury 7-10 anni (costante `MINI`, generata da `ricerca/livelli95.mjs`). Le tre strategie di base hanno tutte lo stesso peso e da un livello all'altro cambia solo la quota di leva: i pesi non sono ottimizzati sul passato (studio in `ricerca/bt10.mjs`). La **spia di salute** (`levelHealth`, `renderHealth`) simula ogni livello negli ultimi 12 mesi e lo confronta con i percentili `q` in `PF` (dal 1995): verde sopra il 25°, giallo tra 5° e 25°, rosso sotto il 5°. È solo informativa: le regole di cambio automatico provate in `ricerca/bt9.mjs` e `bt11.mjs` non hanno dato vantaggi affidabili. Per ogni livello il riquadro mostra composizione, studi di riferimento, rendimento medio annuo e perdita massima in euro sui soldi versati (con la percentuale tra parentesi) e il valore dopo 21 anni. **USA IL LIVELLO N** salva `st.set.pf` e propone gli ordini. I nuovi portafogli partono dal livello 3 (`DEF_LEVEL`). Chi aveva già un portafoglio resta sulla strategia originale (`APP`) finché non sceglie un livello. La strategia originale non è più nello slider, perché il livello 2 rende circa uguale con meno della metà della perdita.
+8. I riquadri **Andamento del portafoglio**, **Andamento della borsa mondiale** e **Rischio** sono chiusi all'inizio e si aprono con la freccia. **Rischio** contiene uno slider da 1 a 11 (costante `PF`). Il grafico piccolo confronta il livello con S&P 500 e Treasury 7-10 anni (costante `MINI`, generata da `ricerca/livelli95.mjs`). Le tre strategie di base hanno tutte lo stesso peso e da un livello all'altro cambia solo la quota di leva: i pesi non sono ottimizzati sul passato (studio in `ricerca/bt10.mjs`). La **spia di salute** (`levelHealth`, `renderHealth`) simula ogni livello negli ultimi 12 mesi e lo confronta con i percentili `q` in `PF` (dal 1995): verde sopra il 25°, giallo tra 5° e 25°, rosso sotto il 5°. È solo informativa: le regole di cambio automatico provate in `ricerca/bt9.mjs` e `bt11.mjs` non hanno dato vantaggi affidabili. Per ogni livello il riquadro mostra composizione, studi di riferimento, rendimento medio annuo e perdita massima in euro sui soldi versati (con la percentuale tra parentesi) e il valore dopo 21 anni. **USA IL LIVELLO N** salva `st.set.pf` e propone gli ordini. I nuovi portafogli partono dal livello 3 (`DEF_LEVEL`). Chi aveva già un portafoglio resta sulla strategia originale (`APP`) finché non sceglie un livello. La strategia originale non è più nello slider, perché il livello 2 rende poco meno con meno della metà della perdita.
 
 Componenti (`COMP`): **Faber GTAA** (SSRN 962461: CSSPX, EXUS, IBTM, SXRS, SGLD, ognuno al 20% se sopra la media di 10 mesi, altrimenti XEON; mensile), **Permanent Portfolio** (CSSPX, IS04, SGLD, XEON al 25%; fisso), **Vigilant Asset Allocation** (SSRN 3002624: 100% sul migliore tra CSSPX/EXUS/EIMI/IBTM, oppure tra LQDE/IBTM/XEON se un mercato ha momentum negativo; mensile), **Leva 2x con trend** (SSRN 2741701: XS2L se SPY è sopra la media di 200 giorni, altrimenti XEON; settimanale).
 
 | Livello | Faber, Permanent, VAA (ciascuna) | Leva 2x | Rend. annuo (2006-26) | Perdita max (1995-26) | Caso sfavorevole | Anno peggiore |
 |---|---|---|---|---|---|---|
-| 1 | un terzo | 0% | 7,6% | −11,8% | −13% | −9,6% |
-| 2 | 30% | 10% | 8,3% | −12,5% | −15% | −11,1% |
-| 3 | 28% | 16% | 8,7% | −13,3% | −17% | −11,9% |
-| 4 | 25% | 25% | 9,3% | −15,1% | −21% | −13,2% |
-| 5 | 23% | 31% | 9,6% | −16,4% | −24% | −14,1% |
-| 6 | 21% | 37% | 9,9% | −17,6% | −27% | −14,9% |
-| 7 | 19% | 43% | 10,3% | −21,4% | −31% | −15,8% |
-| 8 | 17% | 49% | 10,6% | −26,2% | −34% | −17,8% |
-| 9 | 14% | 58% | 11,0% | −33,5% | −40% | −21,9% |
-| 10 | 11% | 67% | 11,4% | −40,2% | −46% | −25,9% |
-| 11 | 8% | 76% | 11,8% | −46,2% | −51% | −29,8% |
+| 1 | un terzo | 0% | 6,8% | −11,2% | −14% | −9,3% |
+| 2 | 30% | 10% | 7,5% | −11,9% | −15% | −10,8% |
+| 3 | 28% | 16% | 7,9% | −12,6% | −18% | −11,7% |
+| 4 | 25% | 25% | 8,5% | −14,6% | −22% | −13,0% |
+| 5 | 23% | 31% | 8,9% | −16,8% | −25% | −13,8% |
+| 6 | 21% | 37% | 9,2% | −19,5% | −29% | −14,7% |
+| 7 | 19% | 43% | 9,6% | −22,1% | −33% | −15,7% |
+| 8 | 17% | 49% | 9,9% | −26,4% | −36% | −18,4% |
+| 9 | 14% | 58% | 10,4% | −33,7% | −42% | −22,4% |
+| 10 | 11% | 67% | 10,8% | −40,3% | −47% | −26,3% |
+| 11 | 8% | 76% | 11,2% | −46,3% | −52% | −30,0% |
 
-Statistiche e curve attuali dei livelli: `ricerca/livelli95.mjs` (dati con `scarica-dati-lunghi.sh`). "Caso sfavorevole": perdita massima in 20 anni superata in 1 storia su 10, su 4000 storie ricampionate a blocchi. Gli altri file `bt*.mjs` sono gli studi preparatori.
+Statistiche e curve attuali dei livelli: `ricerca/livelli95.mjs` (dati con `scarica-dati-lunghi.sh`). Gli ordini sono simulati 2 sedute dopo la fine del mese e 1 seduta dopo il segnale settimanale della leva (`node livelli95.mjs 2 1`, valori predefiniti); perdita massima e anno peggiore sono i peggiori tra questo caso e quello con la leva eseguita subito. `levelHealth` usa gli stessi ritardi: se cambi uno, cambia anche l'altro. Costo del ritardo in `ricerca/bt14.mjs`, effetto fine mese in `ricerca/bt15.mjs`. "Caso sfavorevole": perdita massima in 20 anni superata in 1 storia su 10, su 4000 storie ricampionate a blocchi. Gli altri file `bt*.mjs` sono gli studi preparatori.
 
 Nuovi ETF (verificati su Yahoo e, per LQDE, su Borsa Italiana): CSSPX IE00B5BMR087 (Borsa Italiana), EXUS IE0006WW1TQ4 (Borsa Italiana), IBTM IE00B1FZS798 (Borsa Italiana), LQDE IE0032895942 (Borsa Italiana), IS04 IE00BSKRJZ44 (Xetra), SXRS IE00BDFL4P12 (Xetra). IBTM, IS04 e LQDE sono a distribuzione: le cedole arrivano sul conto e vanno aggiunte alla liquidità con "Correggi il portafoglio".
 
-Faber, VAA, Leva 2x e la spia usano i segnali di `MOM` (SPY, EFA, EEM, AGG, LQD, IEF, SHY, BIL, DBC, GLD, TLT) scaricati con `adj=1`, cioè con dividendi e cedole (funzione `pfSignals`). Le scelte mensili usano l'ultima chiusura del mese precedente, quindi restano uguali per tutto il mese. **Il Worker va ripubblicato** con la versione nuova (parametro `adj`): con quello vecchio i segnali arrivano senza dividendi e il momentum delle obbligazioni risulta sottostimato. Se si imposta `ALLOWED_SYMBOLS`, deve contenere anche questi simboli e i ticker dei nuovi ETF.
+Faber, VAA, Leva 2x e la spia usano i segnali di `MOM` (SPY, EFA, EEM, AGG, LQD, IEF, SHY, BIL, DBC, GLD, TLT) scaricati con `adj=1`, cioè con dividendi e cedole (funzione `pfSignals`). Le scelte mensili usano l'ultima chiusura del mese precedente, già dalla mattina del primo giorno di borsa del mese nuovo, e restano uguali per tutto il mese. **Il Worker va ripubblicato** con la versione nuova (parametro `adj`): con quello vecchio i segnali arrivano senza dividendi e il momentum delle obbligazioni risulta sottostimato. Se si imposta `ALLOWED_SYMBOLS`, deve contenere anche questi simboli e i ticker dei nuovi ETF.
 
 Simulazioni: `ricerca/bt2.mjs` (2006-2026, ETF USA equivalenti, ribilanciamento mensile o settimanale, 0,1% per operazione, leva al costo del tasso a 3 mesi più 0,6% annuo).
 
