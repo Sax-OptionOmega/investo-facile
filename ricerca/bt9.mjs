@@ -1,4 +1,4 @@
-// Livelli con SPY-TLT (Universal Investment Strategy, 72 giorni, volatilita'^2.5) nei livelli alti: statistiche e curve per app/index.html.
+// Cambio di livello in base al regime di mercato: conviene rispetto a tenere un livello fisso?
 import fs from "fs";
 process.argv[2] = "data";
 const cur = await import("./bt.mjs");
@@ -97,16 +97,37 @@ const ddm=(eq)=>{let pk=0;const out=[];const m=new Set(me(eq).map(x=>x[0]));let 
 
 
 
-const pick={l1:eqs[0],l5:eqs[4],l8:eqs[7],l11:eqs[10],world,spy};
-const Q={x:q(world).map(x=>x[0].slice(0,7))};for(const k in pick)Q[k]=q(pick[k]).map(x=>Math.round(x[1]));
-const DD={x:[...new Set(world.map(x=>x[0].slice(0,7)))]};for(const k of ["l1","l5","l11","world"])DD[k]=ddm(pick[k]);
-// Curve mensili degli ultimi 20 anni (base 1000) per il grafico piccolo del riquadro Rischio
-const last20=(eq)=>{const m=me(eq).slice(-241);return m.map(x=>Math.round(x[1]/m[0][1]*1000))};
-const bond=sim(()=>({IEF:1}),isMonthEnd); // solo obbligazioni a medio termine
-const M={from:me(spy).slice(-241)[0][0],to:spy.at(-1)[0],spy:last20(spy),bond:last20(bond),lv:eqs.map(last20)};
-const stat=eqs.map(st);
-fs.writeFileSync("livelli.json",JSON.stringify({stat,btd:{q:Q,dd:DD},mini:M}));
-stat.forEach((s,i)=>console.log("L"+(i+1),JSON.stringify(s)));
-let ok=true;for(let i=1;i<11;i++)if(!(stat[i].cagr>stat[i-1].cagr&&stat[i].mdd<stat[i-1].mdd))ok=false;console.log("monotoni:",ok);
-// riferimento per il test della funzione uisPick dell'app: scelta SPY a ogni fine mese
-fs.writeFileSync("uisref.json",JSON.stringify({d:dates,spy:IDX.SPY,tlt:IDX.TLT,w:dates.map((d,i)=>i>400&&isMonthEnd(i)?[i,uis(72)(i).SPY]:0).filter(Boolean)}));
+
+const span=(eq,a,b)=>{const x=eq.filter(e=>e[0]>=a&&e[0]<=b);const y=(new Date(x.at(-1)[0])-new Date(x[0][0]))/31557600000;return +(((x.at(-1)[1]/x[0][1])**(1/y)-1)*100).toFixed(1)};
+const VIX=(()=>{const j=JSON.parse(fs.readFileSync(`${DIR}/%5EVIX.json`,"utf8")).chart.result[0];const m=new Map();j.timestamp.forEach((t,i)=>{const c=j.indicators.quote[0].close[i];if(c!=null)m.set(new Date((t+j.meta.gmtoffset)*1000).toISOString().slice(0,10),c)});let l=15;return dates.map(d=>m.has(d)?(l=m.get(d)):l)})();
+// pesi dei componenti precalcolati con le loro cadenze
+const CW={gtaa:[],vaa:[],lrs:[],uis:[],pp:[]};{const c={};for(let i=250;i<N;i++){if(isWeekEnd(i)||!c.lrs)c.lrs=lrsW(i);if(isMonthEnd(i)||!c.vaa){c.vaa=vaaW(i);c.gtaa=gtaaW(i);c.uis=uis(72)(i)}CW.gtaa[i]=c.gtaa;CW.vaa[i]=c.vaa;CW.lrs[i]=c.lrs;CW.uis[i]=c.uis;CW.pp[i]=PPW}}
+const i0=dates.findIndex(d=>d>="2006-01-01");
+// lev(i) = indice livello (0..10) da usare alla data i
+const run=(lev)=>sim(i=>{const w={};for(const [a,id] of LV[lev(i)])for(const k in CW[id][i])w[k]=(w[k]||0)+a*CW[id][i][k];return w},i=>isWeekEnd(i)||isMonthEnd(i));
+const ES=LV.map((_,l)=>run(()=>l)),SS=ES.map(st);console.log("controllo livelli",SS.map(s=>s.cagr+"/"+s.mdd).join(" "));
+const exact=e=>{const s=cur.stats(e);return[-s.mdd*100,s.cagr*100]};const F=ES.map(exact);
+const front=d=>{if(d<=F[0][0])return F[0][1]*d/F[0][0];for(let i=1;i<F.length;i++)if(d<=F[i][0]){const[a,b]=F[i-1],[c,e]=F[i];return b+(e-b)*(d-a)/(c-a)}return F.at(-1)[1]};
+const edge=e=>{const[d,c]=exact(e);return c-front(d)};
+// segnale mantenuto tra le date di decisione
+const hold=(f,when)=>{const a=[];let v=null;for(let i=0;i<N;i++){if(i>=i0&&(v===null||when(i)))v=f(i);a[i]=v}return a};
+const rv=(i,n)=>sd(R.SPY.slice(i-n+1,i+1))*Math.sqrt(252);
+const med=(f,i)=>{const a=[];for(let k=Math.max(270,i-1260);k<=i;k+=5)a.push(f(k));a.sort((x,y)=>x-y);return a[a.length>>1]};
+const m13=(k,i)=>(12*mret(k,i,1)+4*mret(k,i,3)+2*mret(k,i,6)+mret(k,i,12))/19;
+const sig={"S&P sopra media 200":i=>IDX.SPY[i]>sma("SPY",i,200),"mondo sopra media 200":i=>IDX.WORLD[i]>sma("WORLD",i,200),"VIX sotto 20":i=>VIX[i]<20,"VIX sotto mediana 5 anni":i=>VIX[i]<med(k=>VIX[k],i),"volat. 60g sotto mediana":i=>rv(i,60)<med(k=>rv(k,60),i),"4 mercati su 4 positivi (VAA)":i=>["SPY","EFA","EEM","AGG"].every(k=>m13(k,i)>0),"credito forte (LQD>IEF 6m)":i=>mret("LQD",i,6)>mret("IEF",i,6),"S&P a -10% dal massimo: audace":i=>{let h=0;for(let k=Math.max(0,i-252);k<=i;k++)h=Math.max(h,IDX.SPY[k]);return IDX.SPY[i]<h*.9},"trend E VIX<25":i=>IDX.SPY[i]>sma("SPY",i,200)&&VIX[i]<25};
+const pairs=[[1,7],[1,10],[3,8],[3,10],[5,10]];
+console.log("\nregola | cadenza | coppia prudente/audace: cagr/mdd (vantaggio su livello fisso a pari perdita) ; tempo audace ; cambi/anno");
+const RES=[];for(const n in sig)for(const [c,when] of [["mese",isMonthEnd],["sett",isWeekEnd]]){const on=hold(sig[n],when);let ch=0,t=0;for(let i=i0+1;i<N;i++){if(on[i]!==on[i-1])ch++;t+=on[i]}const o=[];for(const [a,b] of pairs){const e=run(i=>on[i]?b:a),x=edge(e),q=exact(e);RES.push([n,c,a,b,x,on]);o.push(`L${a+1}/L${b+1} ${q[1].toFixed(1)}/-${q[0].toFixed(1)} (${x>=0?"+":""}${x.toFixed(1)})`)}console.log(n.padEnd(32),c,o.join("  "),";",Math.round(t/(N-i0)*100)+"%",(ch/20.96).toFixed(1))}
+// scelta del livello migliore recente / volatilita' obiettivo
+console.log("\naltre regole");
+const val=ES.map(e=>e.map(x=>x[1])),V=(l,i)=>val[l][i-i0];
+const adapt={};for(const L of [63,126,252]){adapt["livello migliore ultimi "+L+"g"]=i=>{if(i-i0<L)return 5;let b=-9,r=5;for(let l=0;l<11;l++){const x=V(l,i)/V(l,i-L);if(x>b){b=x;r=l}}return r};adapt["miglior rend/rischio ultimi "+L+"g"]=i=>{if(i-i0<L)return 5;let b=-99,r=5;for(let l=0;l<11;l++){const a=[];for(let k=i-L+1;k<=i;k++)a.push(V(l,k)/V(l,k-1)-1);const x=(V(l,i)/V(l,i-L)-1)/sd(a);if(x>b){b=x;r=l}}return r}}
+for(const tv of [.1,.12,.15])adapt["volatilita' obiettivo "+tv*100+"%"]=i=>{if(i-i0<60)return 5;let r=0;for(let l=0;l<11;l++){const a=[];for(let k=i-59;k<=i;k++)a.push(V(l,k)/V(l,k-1)-1);if(sd(a)*Math.sqrt(252)<=tv)r=l}return r};
+for(const g of [.07,.1])adapt["scendi a L2 se il portafoglio perde "+g*100+"%"]=(()=>{return i=>{let h=0;for(let k=i0;k<=i;k++)h=Math.max(h,V(9,k));return V(9,i)<h*(1-g)?1:9}})();
+for(const n in adapt){const a=hold(adapt[n],isMonthEnd),e=run(i=>a[i]),q=exact(e);console.log(n.padEnd(44),q[1].toFixed(1)+"/-"+q[0].toFixed(1),"vantaggio",edge(e).toFixed(1),"06-15",span(e,"2006-01-01","2015-12-31"),"16-26",span(e,"2015-12-31","2026-12-31"))}
+// le migliori: due meta', ritardo 1 settimana, e prova del caso (segnale spostato nel tempo)
+RES.sort((x,y)=>y[4]-x[4]);console.log("\nmigliori regole sotto esame; media vantaggi",(RES.reduce((a,x)=>a+x[4],0)/RES.length).toFixed(2),"positive",RES.filter(x=>x[4]>0).length,"/",RES.length);
+const len=N-i0,sub=(e,a,b)=>{const x=e.filter(z=>z[0]>=a&&z[0]<=b);return x.map(z=>[z[0],z[1]/x[0][1]*10000])};
+const edgeSub=(e,a,b)=>{const G=ES.map(z=>exact(sub(z,a,b))),[d,c]=exact(sub(e,a,b));let best=0;/* miglior livello fisso (o livello + liquidita' a 0) con perdita <= d */for(const[x,y] of G)best=Math.max(best,x<=d?y:y*d/x);return c-best};
+for(const [n,c,a,b,x,on] of RES.slice(0,8)){const e=run(i=>on[i]?b:a),late=run(i=>on[Math.max(i0,i-5)]?b:a);let better=0,K=200;for(let k=0;k<K;k++){const s=Math.floor(len*(.05+.9*k/K));if(edge(run(i=>on[i0+(i-i0+s)%len]?b:a))>=x)better++}
+ console.log(n,c,`L${a+1}/L${b+1}`,"vant",x.toFixed(2),"| 06-15",edgeSub(e,"2006-01-01","2015-12-31").toFixed(1),"16-26",edgeSub(e,"2016-01-01","2026-12-31").toFixed(1),"| 1 sett. dopo",edge(late).toFixed(1),"| caso fa meglio",(better/K*100).toFixed(0)+"%")}

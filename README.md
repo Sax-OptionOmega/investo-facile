@@ -2,7 +2,7 @@
 
 (Prima si chiamava "Portafoglio Trend Leva". La chiave di salvataggio nel browser `trendLeveragePortfolio.v1` resta la stessa, così chi lo usa già non perde i dati.)
 
-App nel browser per investire in ETF acquistabili in Italia con 11 livelli di rischio, costruiti mescolando cinque strategie tratte dalla ricerca (Faber GTAA, Permanent Portfolio, Vigilant Asset Allocation, Leva 2x con trend, Azioni-obbligazioni). Pensata per chi non sa usare il computer: una schermata, un pulsante. I prezzi arrivano da un piccolo servizio su Cloudflare (il "Worker"), così chi usa l'app non deve registrarsi da nessuna parte.
+App nel browser per investire in ETF acquistabili in Italia con 11 livelli di rischio, costruiti mescolando quattro strategie tratte dalla ricerca (Faber GTAA, Permanent Portfolio, Vigilant Asset Allocation, Leva 2x con trend). Pensata per chi non sa usare il computer: una schermata, un pulsante. I prezzi arrivano da un piccolo servizio su Cloudflare (il "Worker"), così chi usa l'app non deve registrarsi da nessuna parte.
 
 **Prova l'app:** https://sax-optionomega.github.io/investo-facile/
 
@@ -63,29 +63,29 @@ AGGIORNA          -> grafico del portafoglio, se non ci sono ordini
 6. Ogni FATTO e ogni movimento di soldi si può annullare subito con **Annulla** nel messaggio verde.
 7. **Opzioni** è l'ultimo riquadro, chiuso all'inizio (si apre con la freccia), con: correzione di quote e liquidità, registro operazioni, segnali di mercato, impostazioni della strategia (leva massima limitata a 2x), backup, regole e backtest, azzeramento.
 
-8. I riquadri **Andamento del portafoglio**, **Andamento della borsa mondiale** e **Rischio** sono chiusi all'inizio e si aprono con la freccia. **Rischio** contiene uno slider da 1 a 11 (costante `PF`). Il grafico piccolo confronta il livello con S&P 500 e Treasury 7-10 anni (costante `MINI`, generata da `ricerca/livelli.mjs`). Ogni livello è una miscela dei 4 portafogli risultati "efficienti" tra gli 11 della ricerca: nessun altro rende di più perdendo meno. Le miscele sono scelte in modo che rendimento e perdita massima crescano sempre insieme. Per ogni livello il riquadro mostra composizione, studi di riferimento, rendimento medio annuo e perdita massima in euro sui soldi versati (con la percentuale tra parentesi) e il valore dopo 21 anni. **USA IL LIVELLO N** salva `st.set.pf` e propone gli ordini. I nuovi portafogli partono dal livello 3 (`DEF_LEVEL`). Chi aveva già un portafoglio resta sulla strategia originale (`APP`) finché non sceglie un livello. La strategia originale non è più nello slider, perché il livello 3 rende uguale (8,2%) con metà della perdita.
+8. I riquadri **Andamento del portafoglio**, **Andamento della borsa mondiale** e **Rischio** sono chiusi all'inizio e si aprono con la freccia. **Rischio** contiene uno slider da 1 a 11 (costante `PF`). Il grafico piccolo confronta il livello con S&P 500 e Treasury 7-10 anni (costante `MINI`, generata da `ricerca/livelli95.mjs`). Le tre strategie di base hanno tutte lo stesso peso e da un livello all'altro cambia solo la quota di leva: i pesi non sono ottimizzati sul passato (studio in `ricerca/bt10.mjs`). La **spia di salute** (`levelHealth`, `renderHealth`) simula ogni livello negli ultimi 12 mesi e lo confronta con i percentili `q` in `PF` (dal 1995): verde sopra il 25°, giallo tra 5° e 25°, rosso sotto il 5°. È solo informativa: le regole di cambio automatico provate in `ricerca/bt9.mjs` e `bt11.mjs` non hanno dato vantaggi affidabili. Per ogni livello il riquadro mostra composizione, studi di riferimento, rendimento medio annuo e perdita massima in euro sui soldi versati (con la percentuale tra parentesi) e il valore dopo 21 anni. **USA IL LIVELLO N** salva `st.set.pf` e propone gli ordini. I nuovi portafogli partono dal livello 3 (`DEF_LEVEL`). Chi aveva già un portafoglio resta sulla strategia originale (`APP`) finché non sceglie un livello. La strategia originale non è più nello slider, perché il livello 2 rende circa uguale con meno della metà della perdita.
 
-Componenti (`COMP`): **Azioni-obbligazioni** (`uis`, Universal Investment Strategy di Logical Invest: tra 21 miscele CSSPX/IS04 quella con il miglior rendimento/volatilità^2,5 a 72 giorni, funzione `uisPick`; mensile, solo livelli 6-11), **Faber GTAA** (SSRN 962461: CSSPX, EXUS, IBTM, SXRS, SGLD, ognuno al 20% se sopra la media di 10 mesi, altrimenti XEON; mensile), **Permanent Portfolio** (CSSPX, IS04, SGLD, XEON al 25%; fisso), **Vigilant Asset Allocation** (SSRN 3002624: 100% sul migliore tra CSSPX/EXUS/EIMI/IBTM, oppure tra LQDE/IBTM/XEON se un mercato ha momentum negativo; mensile), **Leva 2x con trend** (SSRN 2741701: XS2L se SPY è sopra la media di 200 giorni, altrimenti XEON; settimanale).
+Componenti (`COMP`): **Faber GTAA** (SSRN 962461: CSSPX, EXUS, IBTM, SXRS, SGLD, ognuno al 20% se sopra la media di 10 mesi, altrimenti XEON; mensile), **Permanent Portfolio** (CSSPX, IS04, SGLD, XEON al 25%; fisso), **Vigilant Asset Allocation** (SSRN 3002624: 100% sul migliore tra CSSPX/EXUS/EIMI/IBTM, oppure tra LQDE/IBTM/XEON se un mercato ha momentum negativo; mensile), **Leva 2x con trend** (SSRN 2741701: XS2L se SPY è sopra la media di 200 giorni, altrimenti XEON; settimanale).
 
-| Livello | Composizione | Rend. annuo | Perdita max | Anno peggiore |
-|---|---|---|---|---|
-| 1 | 75% Faber + 25% Permanent | 6,2% | −9,3% | −5,7% |
-| 2 | 50% Faber + 50% VAA | 7,6% | −10,8% | −7,6% |
-| 3 | 25% Faber + 75% VAA | 8,2% | −14,4% | −9,9% |
-| 4 | 25% ciascuno: Permanent, Faber, VAA, Leva 2x | 9,0% | −15,1% | −13,2% |
-| 5 | 34% Faber + 33% VAA + 33% Leva 2x | 9,6% | −17,1% | −13,1% |
-| 6 | 55% VAA + 25% Azioni-obbligazioni + 20% Leva 2x | 10,3% | −17,6% | −15,5% |
-| 7 | 40% VAA + 25% Azioni-obbligazioni + 35% Leva 2x | 11,0% | −19,8% | −17,3% |
-| 8 | 30% VAA + 25% Azioni-obbligazioni + 45% Leva 2x | 11,3% | −21,4% | −18,4% |
-| 9 | 20% VAA + 25% Azioni-obbligazioni + 55% Leva 2x | 11,7% | −23,0% | −19,6% |
-| 10 | 10% VAA + 25% Azioni-obbligazioni + 65% Leva 2x | 11,9% | −24,6% | −20,8% |
-| 11 | 25% Azioni-obbligazioni + 75% Leva 2x | 12,2% | −27,2% | −22,0% |
+| Livello | Faber, Permanent, VAA (ciascuna) | Leva 2x | Rend. annuo (2006-26) | Perdita max (1995-26) | Caso sfavorevole | Anno peggiore |
+|---|---|---|---|---|---|---|
+| 1 | un terzo | 0% | 7,6% | −11,8% | −13% | −9,6% |
+| 2 | 30% | 10% | 8,3% | −12,5% | −15% | −11,1% |
+| 3 | 28% | 16% | 8,7% | −13,3% | −17% | −11,9% |
+| 4 | 25% | 25% | 9,3% | −15,1% | −21% | −13,2% |
+| 5 | 23% | 31% | 9,6% | −16,4% | −24% | −14,1% |
+| 6 | 21% | 37% | 9,9% | −17,6% | −27% | −14,9% |
+| 7 | 19% | 43% | 10,3% | −21,4% | −31% | −15,8% |
+| 8 | 17% | 49% | 10,6% | −26,2% | −34% | −17,8% |
+| 9 | 14% | 58% | 11,0% | −33,5% | −40% | −21,9% |
+| 10 | 11% | 67% | 11,4% | −40,2% | −46% | −25,9% |
+| 11 | 8% | 76% | 11,8% | −46,2% | −51% | −29,8% |
 
-Statistiche e curve attuali dei livelli: `ricerca/livelli.mjs`. Altre simulazioni: `ricerca/bt2.mjs` (gli 11 portafogli singoli) e `ricerca/bt3.mjs` (le miscele). Attenzione: le miscele sono state scelte guardando gli stessi dati della simulazione, quindi i risultati futuri saranno probabilmente meno favorevoli.
+Statistiche e curve attuali dei livelli: `ricerca/livelli95.mjs` (dati con `scarica-dati-lunghi.sh`). "Caso sfavorevole": perdita massima in 20 anni superata in 1 storia su 10, su 4000 storie ricampionate a blocchi. Gli altri file `bt*.mjs` sono gli studi preparatori.
 
 Nuovi ETF (verificati su Yahoo e, per LQDE, su Borsa Italiana): CSSPX IE00B5BMR087 (Borsa Italiana), EXUS IE0006WW1TQ4 (Borsa Italiana), IBTM IE00B1FZS798 (Borsa Italiana), LQDE IE0032895942 (Borsa Italiana), IS04 IE00BSKRJZ44 (Xetra), SXRS IE00BDFL4P12 (Xetra). IBTM, IS04 e LQDE sono a distribuzione: le cedole arrivano sul conto e vanno aggiunte alla liquidità con "Correggi il portafoglio".
 
-I portafogli tattici (1, 3, 7, 9) usano i segnali di `MOM` (SPY, EFA, EEM, AGG, LQD, IEF, SHY, BIL, DBC, GLD, TLT) scaricati con `adj=1`, cioè con dividendi e cedole (funzione `pfSignals`). Le scelte mensili usano l'ultima chiusura del mese precedente, quindi restano uguali per tutto il mese. **Il Worker va ripubblicato** con la versione nuova (parametro `adj`): con quello vecchio i segnali arrivano senza dividendi e il momentum delle obbligazioni risulta sottostimato. Se si imposta `ALLOWED_SYMBOLS`, deve contenere anche questi simboli e i ticker dei nuovi ETF.
+Faber, VAA, Leva 2x e la spia usano i segnali di `MOM` (SPY, EFA, EEM, AGG, LQD, IEF, SHY, BIL, DBC, GLD, TLT) scaricati con `adj=1`, cioè con dividendi e cedole (funzione `pfSignals`). Le scelte mensili usano l'ultima chiusura del mese precedente, quindi restano uguali per tutto il mese. **Il Worker va ripubblicato** con la versione nuova (parametro `adj`): con quello vecchio i segnali arrivano senza dividendi e il momentum delle obbligazioni risulta sottostimato. Se si imposta `ALLOWED_SYMBOLS`, deve contenere anche questi simboli e i ticker dei nuovi ETF.
 
 Simulazioni: `ricerca/bt2.mjs` (2006-2026, ETF USA equivalenti, ribilanciamento mensile o settimanale, 0,1% per operazione, leva al costo del tasso a 3 mesi più 0,6% annuo).
 
